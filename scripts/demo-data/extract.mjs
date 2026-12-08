@@ -122,7 +122,33 @@ const write = (name, value) => writeFileSync(join(out, name), JSON.stringify(val
     baseline,
     noDecay,
   });
+
+  // Embedding snapshots: the 97 number embeddings of seed 0 in each run's fixed 2-D PCA basis, as the
+  // visualiser exports them. Copied value for value; `xy` is x0, y0, x1, y1, ... for the numbers 0 to 96.
+  // Written to public/ so the page fetches it only when the demo is opened.
+  const frames = (file) => {
+    const run = json(join(dir, file));
+    assert.ok(run.embedding_frames.every((f) => f.coords.length === run.config.p));
+    return {
+      weightDecay: run.config.weight_decay,
+      seed: run.config.seed,
+      steps: run.embedding_frames.map((f) => f.step),
+      xy: run.embedding_frames.map((f) => f.coords.flat()),
+    };
+  };
+  const embeddings = { baseline: frames('baseline.json'), noDecay: frames('no_decay.json') };
+  assert.equal(embeddings.baseline.steps.at(-1), baseline.totalSteps);
+  assert.equal(embeddings.noDecay.steps.at(-1), noDecay.totalSteps);
+  writeFileSync(
+    new URL('../../public/demos/grokking-embeddings.json', import.meta.url),
+    JSON.stringify({
+      source: { repository: 'skape007-ult/grokking-visualiser', commit: commit(GROKKING), files: ['site/data/runs/baseline.json', 'site/data/runs/no_decay.json'] },
+      p: baseline.p,
+      ...embeddings,
+    }) + '\n',
+  );
   console.log(`grokking: baseline ${baseline.seeds.map((s) => s.grokStep)}, no decay final ${noDecay.seeds.map((s) => s.finalTest)}`);
+  console.log(`grokking embeddings: ${embeddings.baseline.steps.length} and ${embeddings.noDecay.steps.length} snapshots`);
 }
 
 // ---------------------------------------------------------------- Toy Models of Superposition
