@@ -1,0 +1,42 @@
+---
+import Keycap from './Keycap.astro';
+---
+
+<dialog class="sheet" id="shortcuts" aria-labelledby="shortcuts-title">
+  <div class="help">
+    <div class="help__head">
+      <h2 class="help__title" id="shortcuts-title">Keyboard shortcuts</h2>
+      <form method="dialog"><button class="mini-btn">Close</button></form>
+    </div>
+    <dl class="help__list">
+      <div>
+        <dt>Command palette</dt>
+        <dd><Keycap mod>⌘</Keycap><Keycap>K</Keycap> or <Keycap>/</Keycap></dd>
+      </div>
+      <div>
+        <dt>Next / previous project</dt>
+        <dd><Keycap>J</Keycap><Keycap>K</Keycap></dd>
+      </div>
+      <div>
+        <dt>Go to Research</dt>
+        <dd><Keycap>G</Keycap> then <Keycap>R</Keycap></dd>
+      </div>
+      <div>
+        <dt>Go to About</dt>
+        <dd><Keycap>G</Keycap> then <Keycap>A</Keycap></dd>
+      </div>
+      <div>
+        <dt>Open CV</dt>
+        <dd><Keycap>G</Keycap> then <Keycap>C</Keycap></dd>
+      </div>
+      <div>
+        <dt>Go home</dt>
+        <dd><Keycap>G</Keycap> then <Keycap>H</Keycap></dd>
+      </div>
+      <div>
+        <dt>This help</dt>
+        <dd><Keycap>?</Keycap></dd>
+      </div>
+    </dl>
+  </div>
+</dialog>

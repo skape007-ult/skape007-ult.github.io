@@ -1,0 +1,25 @@
+---
+import ActivationField from './ActivationField.astro';
+import CopyEmail from './CopyEmail.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+const split = site.tagline.indexOf(': ');
+const lead = split > -1 ? site.tagline.slice(0, split + 1) : site.tagline;
+const rest = split > -1 ? site.tagline.slice(split + 1) : '';
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <ActivationField />
+  <div class="container hero__content">
+    <p class="eyebrow">{site.eyebrow}</p>
+    <h1 class="hero__title" id="hero-title">{site.name}</h1>
+    <p class="hero__tagline"><strong>{lead}</strong>{rest}</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#research">View research <span class="btn__glyph" aria-hidden="true">↓</span></a>
+      <a class="btn" href={site.links.cv} download>CV <span class="btn__glyph" aria-hidden="true">↗</span></a>
+      <CopyEmail email={site.links.email} />
+    </div>
+    <p class="hero__status"><span class="hero__dot" aria-hidden="true"></span>{site.status_line}</p>
+  </div>
+</section>

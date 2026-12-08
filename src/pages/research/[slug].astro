@@ -1,0 +1,17 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { getProjects, type Project } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<CaseStudy project={project} />

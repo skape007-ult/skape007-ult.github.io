@@ -1,0 +1,12 @@
+---
+interface Props {
+  email: string;
+  class?: string;
+  label?: string;
+}
+
+const { email, class: className = 'btn', label = 'Copy email' } = Astro.props;
+---
+
+<button type="button" class={className} data-copy-email={email} data-js-only>{label}</button>
+<noscript><a class={className} href={`mailto:${email}`}>{email}</a></noscript>

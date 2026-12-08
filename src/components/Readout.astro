@@ -1,0 +1,25 @@
+---
+import { barFor } from '../lib/site';
+
+interface Props {
+  value: string;
+  label: string;
+  scaleMax?: number | undefined;
+  size?: 'md' | 'lg';
+}
+
+const { value, label, scaleMax, size = 'md' } = Astro.props;
+const bar = barFor(value, scaleMax);
+---
+
+<div class={`readout readout--${size}`} data-readout>
+  <span class="readout__value" role="img" aria-label={value}><span aria-hidden="true" data-readout-value>{value}</span></span>
+  {
+    bar && (
+      <span class="readout__bar" aria-hidden="true">
+        <span class="readout__fill" style={`--from:${bar.from.toFixed(4)};--to:${bar.to.toFixed(4)}`} />
+      </span>
+    )
+  }
+  <span class="readout__label">{label}</span>
+</div>

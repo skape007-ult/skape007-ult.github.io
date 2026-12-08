@@ -1,0 +1,34 @@
+---
+import Keycap from './Keycap.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+const home = Astro.url.pathname === '/';
+const base = home ? '' : '/';
+const links = [
+  { label: 'Research', href: `${base}#research`, section: 'research' },
+  { label: 'Projects', href: `${base}#projects`, section: 'projects' },
+  { label: 'About', href: `${base}#about`, section: 'about' },
+];
+---
+
+<header class="nav">
+  <nav class="nav__pill" aria-label="Primary">
+    <a class="nav__mono" href="/">{site.monogram}<span class="sr-only">: {site.name}, home</span></a>
+    <div class="nav__links">
+      {links.map((l) => <a href={l.href} data-nav-section={l.section}>{l.label}</a>)}
+      <a href={site.links.cv} download>CV</a>
+    </div>
+    <button type="button" class="nav__kbd" data-palette-open data-js-only aria-haspopup="dialog">
+      <span class="sr-only">Open command palette</span>
+      <span class="nav__keys" aria-hidden="true"><Keycap mod>⌘</Keycap><Keycap>K</Keycap></span>
+    </button>
+    <details class="nav__menu">
+      <summary>Menu</summary>
+      <div class="nav__menu-panel">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a href={site.links.cv} download>CV</a>
+      </div>
+    </details>
+  </nav>
+</header>

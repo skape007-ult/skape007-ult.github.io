@@ -1,0 +1,13 @@
+---
+import { STATUS_LABEL, type ChipStatus } from '../lib/site';
+
+interface Props {
+  status: ChipStatus;
+  /** Optional view-transition-name so the chip travels to the case study. */
+  vt?: string;
+}
+
+const { status, vt } = Astro.props;
+---
+
+<span class={`chip chip--${status}`} style={vt ? `view-transition-name:${vt}` : undefined}>{STATUS_LABEL[status]}</span>

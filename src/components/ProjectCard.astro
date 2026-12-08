@@ -1,0 +1,38 @@
+---
+import Readout from './Readout.astro';
+import StatusChip from './StatusChip.astro';
+import type { Project } from '../lib/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data, id } = project;
+const large = data.size === 'large';
+const planned = data.status === 'planned';
+---
+
+<article class:list={['tile', `tile--${data.size}`, planned && 'tile--planned']} data-card>
+  <div class="tile__meta">
+    <StatusChip status={data.status} vt={`rs-chip-${id}`} />
+    {!planned && <span class="tile__dates">{data.dates}</span>}
+  </div>
+  <h3 class="tile__title">
+    <a href={`/research/${id}/`} style={`view-transition-name:rs-title-${id}`}>{data.cardTitle ?? data.title}</a>
+  </h3>
+  {(large || planned) && <p class="tile__summary">{data.summary}</p>}
+  {
+    data.readouts.length > 0 && (
+      <div class="tile__readouts">
+        {data.readouts.map((r) => (
+          <Readout value={r.value} label={r.label} scaleMax={r.scaleMax} size={large ? 'lg' : 'md'} />
+        ))}
+      </div>
+    )
+  }
+  <div class="tile__foot" aria-hidden="true">
+    <span>{data.name}</span>
+    <span class="tile__more">{planned ? 'Plan' : 'Case study'} <span>→</span></span>
+  </div>
+</article>

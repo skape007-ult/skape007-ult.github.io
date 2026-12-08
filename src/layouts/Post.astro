@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import katexCss from 'katex/dist/katex.min.css?url';
+import Base from './Base.astro';
+import { getSite, isoDate, longDate } from '../lib/site';
+
+interface Props {
+  post: CollectionEntry<'writing'>;
+}
+
+const { post } = Astro.props;
+const site = await getSite();
+---
+
+<Base title={`${post.data.title} · ${site.name}`} description={post.data.description} ogType="article">
+  {post.data.math && <link slot="head" rel="stylesheet" href={katexCss} />}
+  <div class="progress" aria-hidden="true"></div>
+  <article class="container page">
+    <a class="back" href="/writing/"><span aria-hidden="true">←</span> Writing</a>
+    <p class="cs__meta"><time datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time></p>
+    <h1 class="page__title">{post.data.title}</h1>
+    <p class="page__lede">{post.data.description}</p>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>

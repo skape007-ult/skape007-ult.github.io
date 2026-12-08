@@ -1,0 +1,10 @@
+---
+interface Props {
+  /** Marks the modifier key so it can switch between ⌘ and Ctrl. */
+  mod?: boolean;
+}
+
+const { mod = false } = Astro.props;
+---
+
+<kbd class="keycap" data-mod-key={mod ? '' : undefined}><slot /></kbd>

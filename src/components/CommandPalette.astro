@@ -1,0 +1,96 @@
+---
+import Keycap from './Keycap.astro';
+import { getProjects, getSite } from '../lib/site';
+
+const site = await getSite();
+const projects = await getProjects();
+
+interface Command {
+  label: string;
+  group: string;
+  keywords?: string;
+  href?: string;
+  action?: 'copy-email' | 'toggle-visuals' | 'shortcuts';
+  external?: boolean;
+  download?: boolean;
+}
+
+const commands: Command[] = [
+  { label: 'Home', group: 'Section', href: '/', keywords: 'top start' },
+  { label: 'Research', group: 'Section', href: '/#research', keywords: 'projects studies' },
+  { label: 'Projects', group: 'Section', href: '/#projects', keywords: 'other work' },
+  { label: 'Now', group: 'Section', href: '/#now', keywords: 'current courses' },
+  { label: 'Timeline', group: 'Section', href: '/#timeline', keywords: 'experience education history' },
+  { label: 'About', group: 'Section', href: '/#about', keywords: 'bio skills community' },
+  { label: 'Writing', group: 'Section', href: '/#writing', keywords: 'posts blog' },
+  ...projects.map(
+    (p): Command => ({
+      label: p.data.cardTitle ?? p.data.title,
+      group: p.data.status === 'planned' ? 'Planned' : 'Case study',
+      href: `/research/${p.id}/`,
+      keywords: p.data.name,
+    }),
+  ),
+  { label: 'Copy email', group: 'Action', action: 'copy-email', keywords: 'contact mail address' },
+  { label: 'Download CV', group: 'Action', href: site.links.cv, download: true, keywords: 'resume pdf' },
+  { label: 'Open GitHub', group: 'Link', href: site.links.github, external: true, keywords: 'code repositories' },
+  { label: 'Open LinkedIn', group: 'Link', href: site.links.linkedin, external: true },
+  { label: 'Open grokking visualiser', group: 'Link', href: site.links.grokking_visualiser, external: true, keywords: 'demo interactive' },
+  { label: 'Toggle visuals', group: 'Action', action: 'toggle-visuals', keywords: 'shader animation motion hero background' },
+  { label: 'Show shortcuts', group: 'Action', action: 'shortcuts', keywords: 'keyboard help keys' },
+];
+---
+
+<dialog class="sheet" id="palette" aria-label="Command palette">
+  <div class="palette__box">
+    <div class="palette__input-row">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"></circle>
+        <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+      <input
+        class="palette__input"
+        id="palette-input"
+        type="text"
+        role="combobox"
+        aria-label="Search sections, projects and actions"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        aria-autocomplete="list"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Search sections, projects, actions"
+      />
+      <Keycap>Esc</Keycap>
+    </div>
+    <ul class="palette__list" id="palette-list" role="listbox" aria-label="Results">
+      {
+        commands.map((c, i) => (
+          <li
+            class="palette__opt"
+            id={`cmd-${i}`}
+            role="option"
+            aria-selected="false"
+            data-label={c.label}
+            data-keywords={c.keywords}
+            data-href={c.href}
+            data-action={c.action}
+            data-external={c.external ? '' : undefined}
+            data-download={c.download ? '' : undefined}
+          >
+            <span>{c.label}</span>
+            <small>{c.group}</small>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="palette__empty" id="palette-empty" hidden>No matches.</p>
+    <div class="palette__foot" aria-hidden="true">
+      <span><Keycap>↑</Keycap><Keycap>↓</Keycap> navigate</span>
+      <span><Keycap>↵</Keycap> select</span>
+      <span><Keycap>Esc</Keycap> close</span>
+    </div>
+    <p class="sr-only" id="palette-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>

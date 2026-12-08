@@ -1,0 +1,22 @@
+---
+import StatusChip from './StatusChip.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+---
+
+<div class="now">
+  <dl class="now__list">
+    {
+      site.now.map((item) => (
+        <div class="now__item">
+          <dt class="now__label">{item.label}</dt>
+          <dd class="now__text">
+            <span>{item.text}</span>
+            {item.status && <StatusChip status={item.status} />}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>

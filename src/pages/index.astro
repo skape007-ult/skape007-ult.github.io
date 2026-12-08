@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import BentoGrid from '../components/BentoGrid.astro';
+import NowCard from '../components/NowCard.astro';
+import Timeline from '../components/Timeline.astro';
+import BioToggle from '../components/BioToggle.astro';
+import { getSite, isoDate } from '../lib/site';
+
+const site = await getSite();
+
+const sections = [
+  { id: 'research', label: 'Research' },
+  { id: 'projects', label: 'Other work' },
+  { id: 'now', label: 'Now' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'about', label: 'About' },
+  { id: 'writing', label: 'Writing' },
+];
+const idx = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: Astro.site?.href,
+  sameAs: [site.links.github, site.links.linkedin],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Toronto' },
+};
+---
+
+<Base title={`${site.name} · Mechanistic interpretability and AI safety`} description={site.description} jsonLd={jsonLd}>
+  <Hero />
+
+  <div class="container home">
+    <aside class="home__index">
+      <nav aria-label="On this page">
+        <ol class="index-list" data-index>
+          {
+            sections.map((s, i) => (
+              <li>
+                <a href={`#${s.id}`} data-index-link={s.id}>
+                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="home__main">
+      <section class="section" id="research" aria-labelledby="research-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('research')}</span>
+          <h2 class="section__title" id="research-title">Research</h2>
+        </header>
+        <BentoGrid />
+      </section>
+
+      <section class="section" id="projects" aria-labelledby="projects-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('projects')}</span>
+          <h2 class="section__title" id="projects-title">Other work</h2>
+        </header>
+        <ul class="rows">
+          {
+            site.other_work.map((w) => (
+              <li class="row">
+                <h3 class="row__title">
+                  {w.url ? (
+                    <a class="link" href={w.url} rel="noopener">
+                      {w.title}
+                    </a>
+                  ) : (
+                    w.title
+                  )}
+                </h3>
+                <p class="row__text">{w.text}</p>
+                {w.readout && (
+                  <p class="row__num">
+                    <span class="row__value">{w.readout.value}</span>
+                    <span class="row__label">{w.readout.label}</span>
+                  </p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="section" id="now" aria-labelledby="now-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('now')}</span>
+          <h2 class="section__title" id="now-title">Now</h2>
+          <p class="section__note">Updated <time datetime={isoDate(site.now_updated)}>{isoDate(site.now_updated)}</time></p>
+        </header>
+        <NowCard />
+      </section>
+
+      <section class="section" id="timeline" aria-labelledby="timeline-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('timeline')}</span>
+          <h2 class="section__title" id="timeline-title">Timeline</h2>
+        </header>
+        <Timeline />
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('about')}</span>
+          <h2 class="section__title" id="about-title">About</h2>
+        </header>
+        <div class="about">
+          <BioToggle />
+          <dl class="facts">
+            <div>
+              <dt>Community</dt>
+              <dd>
+                {
+                  site.community.map((c) => (
+                    <p>
+                      {c.name}: {c.text}
+                    </p>
+                  ))
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Tools</dt>
+              <dd>{site.skills.tools}</dd>
+            </div>
+            <div>
+              <dt>Methods</dt>
+              <dd>{site.skills.methods}</dd>
+            </div>
+            <div>
+              <dt>Also</dt>
+              <dd>{site.fiction}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="writing" aria-labelledby="writing-title" data-section>
+        <header class="section__head">
+          <span class="section__idx" aria-hidden="true">{idx('writing')}</span>
+          <h2 class="section__title" id="writing-title">Writing</h2>
+        </header>
+        <p class="empty"><span class="empty__glyph" aria-hidden="true">[ ]</span>{site.writing_note}</p>
+      </section>
+    </div>
+  </div>
+</Base>

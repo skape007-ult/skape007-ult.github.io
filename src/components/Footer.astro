@@ -1,0 +1,35 @@
+---
+import Keycap from './Keycap.astro';
+import { getSite, isoDate, lastUpdated, longDate } from '../lib/site';
+
+const site = await getSite();
+const updated = lastUpdated();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <p class="footer__name">{site.name}</p>
+        <p class="footer__email">
+          <a class="link" href={`mailto:${site.links.email}`}>{site.links.email}</a>
+          <button type="button" class="mini-btn" data-copy-email={site.links.email} data-js-only>Copy</button>
+        </p>
+      </div>
+      <nav class="footer__links" aria-label="Elsewhere">
+        <a href={site.links.github} rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a href={site.links.linkedin} rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a href={site.links.cv} download>CV <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <button type="button" class="text-btn" data-shortcuts-open data-js-only>
+        <span class="footer__hint">Press <Keycap>?</Keycap> for shortcuts</span>
+      </button>
+      <button type="button" class="text-btn" data-visuals-toggle data-js-only aria-pressed="true">
+        Visuals: <b data-visuals-label>on</b>
+      </button>
+      <p>Last updated <time datetime={isoDate(updated)}>{longDate(updated)}</time></p>
+    </div>
+  </div>
+</footer>

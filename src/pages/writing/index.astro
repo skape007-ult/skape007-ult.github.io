@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, getSite, isoDate, longDate } from '../../lib/site';
+
+const site = await getSite();
+const posts = await getPosts();
+---
+
+<Base title={`Writing · ${site.name}`} description={`Writing by ${site.name}. ${site.writing_note}`}>
+  <div class="container page">
+    <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+    <h1 class="page__title">Writing</h1>
+    {
+      posts.length === 0 ? (
+        <p class="empty" style="margin-top:40px">
+          <span class="empty__glyph" aria-hidden="true">
+            [ ]
+          </span>
+          {site.writing_note}
+        </p>
+      ) : (
+        <ul class="postlist">
+          {posts.map((post) => (
+            <li>
+              <a href={`/writing/${post.id}/`}>
+                <time datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time>
+                <b>{post.data.title}</b>
+                <span>{post.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>

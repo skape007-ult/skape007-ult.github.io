@@ -1,0 +1,10 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { getProjects } from '../lib/site';
+
+const projects = await getProjects();
+---
+
+<div class="bento" data-bento>
+  {projects.map((project) => <ProjectCard project={project} />)}
+</div>

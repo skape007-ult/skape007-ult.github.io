@@ -1,0 +1,17 @@
+---
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+---
+
+<div class="bio" data-bio-root>
+  <fieldset class="bio__switch">
+    <legend class="sr-only">Bio length</legend>
+    <label><input type="radio" name="bio" value="short" checked />Short</label>
+    <label><input type="radio" name="bio" value="long" />Long</label>
+  </fieldset>
+  <div class="bio__text">
+    <p data-bio="short">{site.bio.short}</p>
+    <p data-bio="long">{site.bio.long}</p>
+  </div>
+</div>

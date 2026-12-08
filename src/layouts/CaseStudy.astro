@@ -1,0 +1,167 @@
+---
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import Readout from '../components/Readout.astro';
+import StatusChip from '../components/StatusChip.astro';
+import { getProjects, getSite, type Project } from '../lib/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data, id } = project;
+const site = await getSite();
+const projects = await getProjects();
+const index = projects.findIndex((p) => p.id === id);
+const prev = index > 0 ? projects[index - 1] : undefined;
+const next = index < projects.length - 1 ? projects[index + 1] : undefined;
+const { Content } = await render(project);
+
+const links = [
+  data.links.repo && { label: 'Repository', url: data.links.repo },
+  data.links.branch && { label: 'Follow-up branch', url: data.links.branch },
+  data.links.demo && { label: 'Interactive site', url: data.links.demo },
+].filter((l): l is { label: string; url: string } => Boolean(l));
+
+const pretty = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const planned = data.status === 'planned';
+const title = planned ? `Planned: ${data.title}` : data.title;
+---
+
+<Base title={`${title} · ${site.name}`} description={data.summary} og={id} ogType="article">
+  <div class="progress" aria-hidden="true"></div>
+  <article class="container page cs" data-case-study data-prev={prev ? `/research/${prev.id}/` : undefined} data-next={next ? `/research/${next.id}/` : undefined}>
+    <a class="back" href="/#research"><span aria-hidden="true">←</span> Research</a>
+
+    <div class="cs__meta">
+      <StatusChip status={data.status} vt={`rs-chip-${id}`} />
+      {!planned && <span>{data.dates}</span>}
+      <span>{data.name}</span>
+      {
+        data.notes.map((note) => (
+          <>
+            <StatusChip status={note.status} />
+            <span>{note.text}</span>
+          </>
+        ))
+      }
+    </div>
+
+    <h1 class:list={['cs__title', data.title.length > 40 && 'cs__title--long']} style={`view-transition-name:rs-title-${id}`}>{data.title}</h1>
+    <p class="cs__summary">{data.summary}</p>
+
+    <div class="cs__links">
+      {
+        links.map((l, i) => (
+          <a class:list={['btn', i === 0 && 'btn--primary']} href={l.url} rel="noopener">
+            {l.label} <span class="btn__glyph" aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+      {data.codeOnRequest && <p class="cs__request">Code available on request</p>}
+    </div>
+
+    {
+      data.readouts.length > 0 && (
+        <section class:list={['strip', data.readouts.length === 1 && 'strip--single']} aria-label="Key results">
+          {data.readouts.map((r) => (
+            <Readout value={r.value} label={r.label} scaleMax={r.scaleMax} size="lg" />
+          ))}
+        </section>
+      )
+    }
+
+    <div class="cs__body">
+      <Content />
+
+      {
+        data.followUp && (
+          <>
+            <h2 id="follow-up">Follow-up</h2>
+            <div class="followup">
+              <div class="followup__head">
+                <StatusChip status={data.followUp.status} />
+                <h3 class="followup__title">{data.followUp.title}</h3>
+              </div>
+              <p>{data.followUp.text}</p>
+              {data.followUp.link && (
+                <a class="link followup__link" href={data.followUp.link.url} rel="noopener">
+                  {data.followUp.link.label} ↗
+                </a>
+              )}
+            </div>
+          </>
+        )
+      }
+
+      {
+        data.demo && (
+          <>
+            <h2 id="demo">Demo</h2>
+            <div class="demo" data-demo data-src={data.demo.url} data-title={data.demo.title}>
+              <div class="demo__grid" aria-hidden="true" />
+              <div class="demo__cta">
+                <button type="button" class="btn btn--primary" data-demo-load data-js-only>
+                  Load interactive demo
+                </button>
+                <a class="link demo__note" href={data.demo.url} rel="noopener">
+                  Open {data.demo.title.toLowerCase()} in a new page ↗
+                </a>
+              </div>
+            </div>
+          </>
+        )
+      }
+
+      <h2 id="links">Links</h2>
+      <ul class="linklist">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.url} rel="noopener">
+                <span>{l.label}</span>
+                <small>{pretty(l.url)} ↗</small>
+              </a>
+            </li>
+          ))
+        }
+        {
+          data.codeOnRequest && (
+            <li>
+              <span class="linklist__static">
+                <span>Code available on request</span>
+                <small>
+                  <a href={`mailto:${site.links.email}`}>{site.links.email}</a>
+                </small>
+              </span>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+
+    <nav class="pager" aria-label="More research">
+      {
+        prev && (
+          <a href={`/research/${prev.id}/`} data-dir="prev">
+            <small>
+              <kbd class="keycap">K</kbd> Previous
+            </small>
+            <b>{prev.data.cardTitle ?? prev.data.title}</b>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a href={`/research/${next.id}/`} data-dir="next">
+            <small>
+              Next <kbd class="keycap">J</kbd>
+            </small>
+            <b>{next.data.cardTitle ?? next.data.title}</b>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>

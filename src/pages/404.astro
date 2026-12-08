@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Keycap from '../components/Keycap.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+---
+
+<Base title={`404 · ${site.name}`} description="Page not found: this direction had no effect on the output." canonical={false}>
+  <div class="container lost">
+    <h1 class="lost__code">404</h1>
+    <p class="lost__line">This direction had no effect on the output.</p>
+    <div class="hero__actions" style="margin-top:8px">
+      <a class="btn btn--primary" href="/">Home</a>
+      <a class="btn" href="/#research">Research</a>
+      <button type="button" class="btn" data-palette-open data-js-only>
+        Search <Keycap mod>⌘</Keycap><Keycap>K</Keycap>
+      </button>
+    </div>
+  </div>
+</Base>
