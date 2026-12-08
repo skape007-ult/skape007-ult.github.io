@@ -1,0 +1,25 @@
+---
+/**
+ * F12: data for the terminal easter egg ("~"). Only this small JSON block ships with
+ * the page; the terminal itself is loaded on demand by scripts/terminal.ts.
+ */
+import { getProjects, getSite, STATUS_LABEL } from '../lib/site';
+
+const site = await getSite();
+const projects = await getProjects();
+
+const data = {
+  name: site.name,
+  about: site.bio.short,
+  location: site.location,
+  cv: site.links.cv,
+  email: site.links.email,
+  research: projects.map((p) => ({
+    slug: p.id,
+    title: p.data.cardTitle ?? p.data.title,
+    status: STATUS_LABEL[p.data.status],
+  })),
+};
+---
+
+<script is:inline type="application/json" id="terminal-data" set:html={JSON.stringify(data)} />
