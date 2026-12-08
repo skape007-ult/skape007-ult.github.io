@@ -81,7 +81,8 @@ export const GET: APIRoute = async ({ props }) => {
           ),
         ]),
         h('div', { display: 'flex', flexWrap: 'wrap', width: 1088, margin: '0 56px 44px' }, cells()),
-        h('div', { position: 'absolute', left: 56 + 23 * 32 + 15, top: 0, width: 2, height: 630, background: ACCENT, opacity: 0.9 }),
+        // The probe line stays below the title so it never crosses the text.
+        h('div', { position: 'absolute', left: 56 + 23 * 32 + 15, top: 392, width: 2, height: 238, background: ACCENT, opacity: 0.9 }),
       ],
     ) as unknown as Parameters<typeof satori>[0],
     {
