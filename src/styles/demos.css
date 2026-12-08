@@ -898,7 +898,7 @@
 
 .cs__body .ty-trio li {
   display: grid;
-  grid-template-columns: 4.2ch minmax(0, 1fr);
+  grid-template-columns: 3.4rem minmax(0, 1fr);
   align-items: baseline;
   gap: 0 8px;
   margin: 0;
