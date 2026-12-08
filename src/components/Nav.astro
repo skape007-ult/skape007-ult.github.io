@@ -3,20 +3,31 @@ import Keycap from './Keycap.astro';
 import { getSite } from '../lib/site';
 
 const site = await getSite();
-const home = Astro.url.pathname === '/';
-const base = home ? '' : '/';
+const path = Astro.url.pathname;
+const base = path === '/' ? '' : '/';
 const links = [
   { label: 'Research', href: `${base}#research`, section: 'research' },
-  { label: 'Projects', href: `${base}#projects`, section: 'projects' },
+  { label: 'Builds', href: `${base}#builds`, section: 'builds' },
+  { label: 'Writing', href: `${base}#writing`, section: 'writing' },
+  { label: 'Fiction', href: '/writing/fiction/', page: true },
+  { label: 'Honours', href: `${base}#honours`, section: 'honours' },
+  { label: 'Beyond research', href: `${base}#beyond`, section: 'beyond' },
   { label: 'About', href: `${base}#about`, section: 'about' },
 ];
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 ---
 
 <header class="nav">
   <nav class="nav__pill" aria-label="Primary">
     <a class="nav__mono" href="/">{site.monogram}<span class="sr-only">: {site.name}, home</span></a>
     <div class="nav__links">
-      {links.map((l) => <a href={l.href} data-nav-section={l.section}>{l.label}</a>)}
+      {
+        links.map((l) => (
+          <a href={l.href} data-nav-section={l.section} aria-current={l.page ? current(l.href) : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
       <a href={site.links.cv} download>CV</a>
     </div>
     <button type="button" class="nav__kbd" data-palette-open data-js-only aria-haspopup="dialog">
@@ -26,7 +37,7 @@ const links = [
     <details class="nav__menu">
       <summary>Menu</summary>
       <div class="nav__menu-panel">
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        {links.map((l) => <a href={l.href} aria-current={l.page ? current(l.href) : undefined}>{l.label}</a>)}
         <a href={site.links.cv} download>CV</a>
       </div>
     </details>

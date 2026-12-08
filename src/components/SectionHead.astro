@@ -1,0 +1,15 @@
+---
+interface Props {
+  id: string;
+  index: number;
+  title: string;
+}
+
+const { id, index, title } = Astro.props;
+---
+
+<header class="section__head">
+  <span class="section__idx" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+  <h2 class="section__title" id={`${id}-title`}>{title}</h2>
+  <slot />
+</header>

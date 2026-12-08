@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import Readout from './Readout.astro';
 import StatusChip from './StatusChip.astro';
 import type { Project } from '../lib/site';
@@ -11,6 +12,7 @@ const { project } = Astro.props;
 const { data, id } = project;
 const large = data.size === 'large';
 const planned = data.status === 'planned';
+const readouts = data.cardReadouts ?? data.readouts;
 ---
 
 <article class:list={['tile', `tile--${data.size}`, planned && 'tile--planned']} data-card>
@@ -23,16 +25,38 @@ const planned = data.status === 'planned';
   </h3>
   {(large || planned) && <p class="tile__summary">{data.summary}</p>}
   {
-    data.readouts.length > 0 && (
+    data.figure && (
+      <figure class="tile__figure">
+        <Picture
+          src={data.figure.src}
+          alt={data.figure.alt}
+          formats={['avif', 'webp']}
+          widths={[400, 720, 1100]}
+          sizes={large ? '(min-width: 1024px) 560px, (min-width: 640px) 90vw, 100vw' : '(min-width: 1024px) 280px, (min-width: 640px) 45vw, 100vw'}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    )
+  }
+  {
+    readouts.length > 0 && (
       <div class="tile__readouts">
-        {data.readouts.map((r) => (
+        {readouts.map((r) => (
           <Readout value={r.value} label={r.label} scaleMax={r.scaleMax} size={large ? 'lg' : 'md'} />
         ))}
       </div>
     )
   }
-  <div class="tile__foot" aria-hidden="true">
-    <span>{data.name}</span>
-    <span class="tile__more">{planned ? 'Plan' : 'Case study'} <span>→</span></span>
+  <div class="tile__foot">
+    <span aria-hidden="true">{data.name}</span>
+    {
+      data.links.demo && (
+        <a class="tile__demo" href={data.links.demo} rel="noopener">
+          Interactive demo <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+    <span class="tile__more" aria-hidden="true">{planned ? 'Plan' : 'Case study'} <span>→</span></span>
   </div>
 </article>

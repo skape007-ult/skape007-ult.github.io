@@ -35,6 +35,7 @@ const site = defineCollection({
     eyebrow: z.string(),
     tagline: z.string(),
     status_line: z.string(),
+    seeking: z.string(),
     description: z.string(),
     bio: z.object({ short: z.string(), long: z.string() }),
     links: z.object({
@@ -52,7 +53,7 @@ const site = defineCollection({
     community: z.array(z.object({ name: z.string(), text: z.string() })),
     skills: z.object({ tools: z.string(), methods: z.string() }),
     fiction: z.string(),
-    other_work: z.array(
+    builds: z.array(
       z.object({
         title: z.string(),
         text: z.string(),
@@ -60,14 +61,31 @@ const site = defineCollection({
         readout: readout.optional(),
       }),
     ),
+    writing: z.object({
+      reports: z.array(
+        z.object({
+          title: z.string(),
+          kind: z.string(),
+          meta: z.string(),
+          text: z.string(),
+          url: z.string(),
+          /** Path of the file in the repository; a missing file is listed in TODO.md. */
+          file: z.string().optional(),
+        }),
+      ),
+      fiction: z.string(),
+    }),
     writing_note: z.string(),
+    talks: z.array(z.object({ title: z.string(), text: z.string(), url: z.url().optional() })),
+    honours: z.array(z.object({ title: z.string(), detail: z.string().optional() })),
+    beyond: z.array(z.object({ title: z.string(), text: z.string(), url: z.url().optional() })),
     todos: z.array(z.string()).default([]),
   }),
 });
 
 const research = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/research' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     /** Title used on the home-page card. Defaults to `title`. */
     cardTitle: z.string().optional(),
@@ -83,6 +101,19 @@ const research = defineCollection({
     size: z.enum(['large', 'small', 'half']).default('small'),
     summary: z.string(),
     readouts: z.array(readout).default([]),
+    /** Readouts for the home-page tile. Defaults to `readouts`. Lead with the finding. */
+    cardReadouts: z.array(readout).optional(),
+    /** One existing figure from the project's repository, shown on the tile and the case study. */
+    figure: z
+      .object({
+        src: image(),
+        alt: z.string(),
+        /** Path of the figure in the repository, shown as the caption. */
+        path: z.string(),
+        /** Link to the figure in the repository. */
+        url: z.url(),
+      })
+      .optional(),
     links: z
       .object({
         repo: z.url().optional(),
@@ -114,6 +145,30 @@ const research = defineCollection({
   }),
 });
 
+const news = defineCollection({
+  loader: file('src/content/news.yaml', {
+    parser: (text) =>
+      (parseYaml(text) as Record<string, unknown>[]).map((item, index) => ({ id: `news-${index}`, ...item })),
+  }),
+  schema: z.object({
+    /** "YYYY-MM" or "YYYY-MM-DD". */
+    date: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+    text: z.string(),
+    url: z.string().optional(),
+  }),
+});
+
+/** Short stories. At most two are shown; the featured one comes first. */
+const fiction = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/fiction' }),
+  schema: z.object({
+    title: z.string(),
+    featured: z.boolean().default(false),
+    order: z.number().default(99),
+    draft: z.boolean().default(false),
+  }),
+});
+
 const writing = defineCollection({
   loader: glob({ pattern: '*.{md,mdx}', base: './src/content/writing' }),
   schema: z.object({
@@ -127,4 +182,4 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { site, research, writing };
+export const collections = { site, research, writing, news, fiction };

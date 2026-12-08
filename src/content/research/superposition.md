@@ -12,6 +12,11 @@ readouts:
   - value: "0.86"
     label: "of phase-diagram cells matching numerical theory (n=2, m=1)"
     scaleMax: 1
+figure:
+  src: ../../assets/figures/superposition-phase-diagram.png
+  alt: "Five n=2, m=1 phase diagrams of feature density against the relative importance of feature 1, each cell marked not represented, dedicated dimension or superposition: the majority of three seeds, each seed, and theory; agreement of the majority with theory is 0.86."
+  path: figures/phase2_phase_diagram.png
+  url: https://github.com/skape007-ult/toy-models-superposition/blob/main/figures/phase2_phase_diagram.png
 links:
   repo: https://github.com/skape007-ult/toy-models-superposition
 todos:

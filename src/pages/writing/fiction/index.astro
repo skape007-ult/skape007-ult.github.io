@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getSite, getStories, wordCount } from '../../../lib/site';
+
+const site = await getSite();
+const stories = await getStories();
+---
+
+<Base title={`Fiction · ${site.name}`} description={`Fiction by ${site.name}. ${site.writing.fiction}`} og="fiction">
+  <div class="container page">
+    <a class="back" href="/writing/"><span aria-hidden="true">←</span> Writing</a>
+    <h1 class="page__title">Fiction</h1>
+    <p class="page__lede page__lede--text">{site.writing.fiction}</p>
+    {
+      stories.length > 0 && (
+        <>
+          <h2 class="page__subhead">Stories</h2>
+          <ul class="stories">
+            {stories.map((story, i) => (
+              <li class:list={['story-card', i === 0 && story.data.featured && 'story-card--featured']}>
+                <a href={`/writing/fiction/${story.id}/`}>
+                  <span class="story-card__meta">
+                    Short story · {wordCount(story.body).toLocaleString('en-US')} words
+                  </span>
+                  <span class="story-card__title">{story.data.title}</span>
+                  <span class="story-card__more" aria-hidden="true">
+                    Read <span>→</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </div>
+</Base>

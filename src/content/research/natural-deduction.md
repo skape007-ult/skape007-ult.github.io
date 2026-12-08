@@ -15,6 +15,7 @@ readouts:
 codeOnRequest: true
 todos:
   - "Natural-deduction case study: add a Question section"
+  - "Natural-deduction card: add a figure (there is no public repository to take one from)"
 ---
 
 ## Approach

@@ -7,6 +7,8 @@ location: Toronto, ON
 eyebrow: "Toronto, ON · University of Toronto · Computer Science"
 tagline: "First-year Computer Science student at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts."
 status_line: "Now: pre-registered LoRA fine-tuning follow-up (in progress)"
+# One line under the tagline.
+seeking: "Looking for summer 2027 research positions in interpretability and evaluation."
 description: "Sahil Paliwal is a first-year Computer Science student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
 
 bio:
@@ -77,7 +79,15 @@ skills:
 
 fiction: "I also write fiction (short stories)."
 
-other_work:
+# Builds: one line each. Add `url:` to an item to link it (for example a public repository).
+builds:
+  - title: Chess960 engine
+    text: 'Alpha-beta search over python-chess bitboards with hand-tuned piece-square tables and a "gambit bonus" that rewards sacrificial, king-attacking play.'
+  - title: J.A.R.V.I.S.
+    text: "Voice assistant with local speech-to-text and text-to-speech, cloud LLM offloading for latency, and retrieval-based memory."
+  - title: Manim maths visualiser
+    # TODO: add the number of students, e.g. "..., used as a learning aid by N students."
+    text: "Animations of Newton-Raphson and Further Maths concepts with SymPy differentiation, used as a learning aid."
   - title: Serial Typist
     text: "Camera hand tracking plus keystroke telemetry assigns keypresses to fingers."
     readout:
@@ -88,14 +98,52 @@ other_work:
     readout:
       value: "12.7% → 3.2%"
       label: "unknown tokens"
-  - title: Cambridge Independent Project Qualification
-    text: "Research report on the energy and carbon cost of Dense, Mixture-of-Experts and Quantized LLM architectures."
-    readout:
-      value: "5,000"
-      label: "words"
+
+writing:
+  reports:
+    - title: "To what extent do different LLM architectures (Dense, Mixture-of-Experts, Quantized) impact energy consumption and carbon emissions?"
+      kind: "Independent research report"
+      meta: "Cambridge International Project Qualification · 2026 · 5,000 words"
+      text: "Normalised energy, carbon and water figures across papers using inconsistent measurement conventions."
+      url: /IPQ_report.pdf
+      file: public/IPQ_report.pdf
+  # One line on the Fiction page (/writing/fiction/). Stories live in src/content/fiction/.
+  fiction: "Life: a 28-page, 12,000-word anthology of short stories exploring time, entropy and identity, written over four years."
 
 writing_note: "First post coming in January 2027."
 
+talks:
+  - title: "Why should we fear Artificial Intelligence?"
+    text: "Talk to an audience of 600+"
+    url: https://www.youtube.com/watch?v=-AxMY0E9rDk
+
+honours:
+  - title: "Cambridge IGCSE Mathematics"
+    detail: "Top in the World"
+  - title: "SAT"
+    detail: "1560/1600"
+  - title: "Cambridge A Levels"
+    detail: "Mathematics A*, Computer Science A*, Further Mathematics A"
+  - title: "Global top-10 research finalist, Valfee (MIT-backed)"
+    detail: "Endangered-language revitalisation research presented to MIT judges"
+  - title: "TKS Fellow & Team Lead"
+    detail: "Top 10 of 200 teams judged by Microsoft"
+  - title: "Regional Mathematics Olympiad"
+    detail: "Qualifier"
+  - title: "SGFI U-19 National volleyball selection"
+    detail: "School captain"
+
+beyond:
+  - title: "Head Boy"
+    text: "Representing 2,000+ students"
+  - title: "Model UN"
+    text: "13 conferences, 6 Best Delegate awards"
+  - title: "World Scholar's Cup"
+    text: "Global round at Yale, top 10 of 500 in debate"
+  - title: "Volunteer maths tutor, U&I Trust"
+    text: "20+ students, averages from ~50% to ~80%"
+
 todos:
   - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
-  - "Add links for other work if public (Serial Typist, nanoGPT experiments, Cambridge IPQ report)"
+  - "Builds: add repository links if public (Chess960 engine, J.A.R.V.I.S., Manim maths visualiser, Serial Typist, nanoGPT experiments)"
+  - "Builds: add the number of students who used the Manim maths visualiser as a learning aid"

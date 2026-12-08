@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Base from './Base.astro';
 import Readout from '../components/Readout.astro';
 import StatusChip from '../components/StatusChip.astro';
@@ -91,6 +92,30 @@ const title = planned ? `Planned: ${data.title}` : data.title;
                 </a>
               )}
             </div>
+          </>
+        )
+      }
+
+      {
+        data.figure && (
+          <>
+            <h2 id="figure">Figure</h2>
+            <figure class="cs__figure">
+              <a href={data.figure.url} rel="noopener" class="cs__figure-plate">
+                <Picture
+                  src={data.figure.src}
+                  alt={data.figure.alt}
+                  formats={['avif', 'webp']}
+                  widths={[720, 1100, 1600]}
+                  sizes="(min-width: 1200px) 880px, (min-width: 900px) 70vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <figcaption>
+                From the repository: <a href={data.figure.url} rel="noopener">{data.figure.path} ↗</a>
+              </figcaption>
+            </figure>
           </>
         )
       }

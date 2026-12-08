@@ -1,6 +1,8 @@
 export const CASE_STUDIES = ['causal-probe', 'grokking', 'superposition', 'natural-deduction', 'causal-interventions'] as const;
 
-export const PAGES = ['/', ...CASE_STUDIES.map((slug) => `/research/${slug}/`), '/writing/', '/404.html'];
+export const PAGES = ['/', ...CASE_STUDIES.map((slug) => `/research/${slug}/`), '/writing/', '/writing/fiction/', '/writing/fiction/hope/', '/writing/fiction/just-do-it/', '/404.html'];
+
+export const SECTIONS = ['research', 'builds', 'writing', 'talks', 'honours', 'beyond', 'news', 'now', 'timeline', 'about'];
 
 export const VIEWPORTS = [
   { width: 360, height: 800 },

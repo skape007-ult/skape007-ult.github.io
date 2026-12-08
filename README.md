@@ -29,9 +29,23 @@ npm run dev        # http://localhost:4321
 
 ## Edit text
 
-Everything that is not a research project lives in one file: [`src/content/site.yaml`](src/content/site.yaml). Name, tagline, short and long bio, links, the Now card (`now` and `now_updated`), education, experience, community, skills, other work and the Writing note are all there. Edit, save, and the site rebuilds.
+Everything that is not a research project lives in one file: [`src/content/site.yaml`](src/content/site.yaml). Name, tagline, short and long bio, links, the Now card (`now` and `now_updated`), education, experience, community, skills, Builds, Talks, Honours, Beyond research, the Writing entries and the Writing note are all there. Edit, save, and the site rebuilds.
 
 The file is validated at build time against the schema in [`src/content.config.ts`](src/content.config.ts), so a typo in a field name fails the build with a readable message instead of shipping a broken page.
+
+### Home sections
+
+| Section | Where to edit |
+| --- | --- |
+| Hero line under the tagline | `seeking` in `site.yaml` |
+| Builds | `builds` in `site.yaml`: one `title` and one `text` line each; add `url:` to link a repository |
+| Writing | `writing.reports` in `site.yaml` (reports with a PDF in `public/`), plus posts and fiction below |
+| Talks | `talks` in `site.yaml` |
+| Honours | `honours` in `site.yaml`: `title` and an optional `detail` |
+| Beyond research | `beyond` in `site.yaml` |
+| News | [`src/content/news.yaml`](src/content/news.yaml): `date` (`YYYY-MM` or `YYYY-MM-DD`), `text`, optional `url`; sorted newest first |
+
+A report listed under `writing.reports` names its PDF in `file:` (for example `public/IPQ_report.pdf`). If that file is missing, the build warns and adds it to `TODO.md`.
 
 ### TODOs
 
@@ -118,6 +132,37 @@ $$
 
 Maths is rendered at build time (remark-math and KaTeX), so no JavaScript is shipped for it.
 
+## Add a short story
+
+The Fiction page (`/writing/fiction/`) shows one line (`writing.fiction` in `site.yaml`) and up to two stories. A story is a Markdown file in [`src/content/fiction/`](src/content/fiction/); a slot stays hidden until its file exists, and with no files the page shows only the line.
+
+```markdown
+---
+title: "Story title"
+featured: true      # the featured story is listed first and larger
+order: 1            # then by order
+# draft: true       # keeps the story out of the build
+---
+
+Story text, one blank line between paragraphs.
+```
+
+Only the first two stories (featured first) are built; the build warns if there are more.
+
+## Research figures
+
+A research card and its case study can show one figure. Put an existing plot from the project's repository in [`src/assets/figures/`](src/assets/figures/) and reference it in the project's frontmatter:
+
+```yaml
+figure:
+  src: ../../assets/figures/project-plot.png
+  alt: "What the plot shows, in a sentence."
+  path: figures/plot.png                                   # path inside the repository
+  url: https://github.com/skape007-ult/project/blob/main/figures/plot.png
+```
+
+`cardReadouts` (same shape as `readouts`) sets what the home card shows when it should differ from the full list on the case study.
+
 ## Replace the CV
 
 Put the PDF at `public/Sahil_Paliwal_CV.pdf` (exact name). Every CV link on the site points to `/Sahil_Paliwal_CV.pdf`. If the file is missing the build prints a warning and adds an entry to `TODO.md`; the links stay in place.
@@ -153,6 +198,9 @@ src/
   content/site.yaml          all site-wide text
   content/research/*.md      one file per research project
   content/writing/           posts (empty for now)
+  content/fiction/           short stories (at most two are shown)
+  content/news.yaml          dated one-liners for the News section
+  assets/figures/            one existing plot per research project
   content.config.ts          content schemas
   components/, layouts/      Astro components
   pages/                     routes, including build-time Open Graph images (og/[slug].png.ts)

@@ -11,6 +11,8 @@ summary: "Moving from probes to interventions: testing whether a recent claim th
 readouts: []
 links:
   repo: https://github.com/skape007-ult/causal-interventions
+todos:
+  - "Planned card: add a figure from the causal-interventions repository once it has results (it has no figures yet)"
 ---
 
 ## Question

@@ -18,6 +18,15 @@ readouts:
   - value: "86%"
     label: "labels predicted by the hypothesis string alone (an early claim was retracted)"
     scaleMax: 100
+cardReadouts:
+  - value: "0.895"
+    label: "AUROC from text alone, without the premise; probes never beat text-only baselines"
+    scaleMax: 1
+figure:
+  src: ../../assets/figures/causal-probe-debiased-ladder.png
+  alt: "Dot plot of accuracy on held-out premises of the debiased Corr2Cause pool. Probes on six models' activations score 0.633 to 0.784; text-only classifiers of increasing strength score 0.500 to 0.887; dashed line at chance."
+  path: figures/fig13_debiased_ladder.png
+  url: https://github.com/skape007-ult/causal-probe/blob/main/figures/fig13_debiased_ladder.png
 links:
   repo: https://github.com/skape007-ult/causal-probe
   branch: https://github.com/skape007-ult/causal-probe/tree/exp/finetune

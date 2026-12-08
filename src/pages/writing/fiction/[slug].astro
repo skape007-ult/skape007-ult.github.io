@@ -1,0 +1,49 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { getSite, getStories, wordCount } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const stories = await getStories();
+  return stories.map((story, index) => ({
+    params: { slug: story.id },
+    props: { story, other: stories[index === 0 ? 1 : 0] },
+  }));
+}
+
+interface Props {
+  story: CollectionEntry<'fiction'>;
+  other?: CollectionEntry<'fiction'> | undefined;
+}
+
+const { story, other } = Astro.props;
+const site = await getSite();
+const { Content } = await render(story);
+const words = wordCount(story.body);
+---
+
+<Base title={`${story.data.title} · Fiction · ${site.name}`} description={`“${story.data.title}”, a short story by ${site.name} (${words.toLocaleString('en-US')} words).`} og={`fiction-${story.id}`} ogType="article">
+  <div class="progress" aria-hidden="true"></div>
+  <article class="container page story">
+    <a class="back" href="/writing/fiction/"><span aria-hidden="true">←</span> Fiction</a>
+    <p class="cs__meta">Short story · {words.toLocaleString('en-US')} words</p>
+    <h1 class="page__title">{story.data.title}</h1>
+    <div class="prose story__body">
+      <Content />
+    </div>
+    <nav class="pager" aria-label="More fiction">
+      <a href="/writing/fiction/" data-dir="prev">
+        <small>All fiction</small>
+        <b>Fiction</b>
+      </a>
+      {
+        other && (
+          <a href={`/writing/fiction/${other.id}/`} data-dir="next">
+            <small>Next story</small>
+            <b>{other.data.title}</b>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>

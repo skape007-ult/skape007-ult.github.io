@@ -1,9 +1,12 @@
 ---
 import Keycap from './Keycap.astro';
-import { getProjects, getSite } from '../lib/site';
+import { getProjects, getSite, getStories } from '../lib/site';
 
 const site = await getSite();
 const projects = await getProjects();
+const stories = await getStories();
+const report = site.writing.reports[0];
+const talk = site.talks[0];
 
 interface Command {
   label: string;
@@ -18,11 +21,17 @@ interface Command {
 const commands: Command[] = [
   { label: 'Home', group: 'Section', href: '/', keywords: 'top start' },
   { label: 'Research', group: 'Section', href: '/#research', keywords: 'projects studies' },
-  { label: 'Projects', group: 'Section', href: '/#projects', keywords: 'other work' },
+  { label: 'Builds', group: 'Section', href: '/#builds', keywords: 'projects other work engineering chess jarvis manim' },
+  { label: 'Writing', group: 'Section', href: '/#writing', keywords: 'posts blog report ipq' },
+  { label: 'Talks', group: 'Section', href: '/#talks', keywords: 'speaking talk' },
+  { label: 'Honours', group: 'Section', href: '/#honours', keywords: 'awards achievements' },
+  { label: 'Beyond research', group: 'Section', href: '/#beyond', keywords: 'leadership activities volunteering' },
+  { label: 'News', group: 'Section', href: '/#news', keywords: 'updates' },
   { label: 'Now', group: 'Section', href: '/#now', keywords: 'current courses' },
   { label: 'Timeline', group: 'Section', href: '/#timeline', keywords: 'experience education history' },
   { label: 'About', group: 'Section', href: '/#about', keywords: 'bio skills community' },
-  { label: 'Writing', group: 'Section', href: '/#writing', keywords: 'posts blog' },
+  { label: 'Fiction', group: 'Page', href: '/writing/fiction/', keywords: 'stories short story life anthology' },
+  ...stories.map((s): Command => ({ label: s.data.title, group: 'Story', href: `/writing/fiction/${s.id}/`, keywords: 'fiction short story' })),
   ...projects.map(
     (p): Command => ({
       label: p.data.cardTitle ?? p.data.title,
@@ -33,6 +42,8 @@ const commands: Command[] = [
   ),
   { label: 'Copy email', group: 'Action', action: 'copy-email', keywords: 'contact mail address' },
   { label: 'Download CV', group: 'Action', href: site.links.cv, download: true, keywords: 'resume pdf' },
+  ...(report ? [{ label: 'Read the IPQ report (PDF)', group: 'Writing', href: report.url, keywords: 'cambridge energy carbon llm architectures' }] : []),
+  ...(talk?.url ? [{ label: `Watch talk: ${talk.title}`, group: 'Link', href: talk.url, external: true, keywords: 'youtube video' }] : []),
   { label: 'Open GitHub', group: 'Link', href: site.links.github, external: true, keywords: 'code repositories' },
   { label: 'Open LinkedIn', group: 'Link', href: site.links.linkedin, external: true },
   { label: 'Open grokking visualiser', group: 'Link', href: site.links.grokking_visualiser, external: true, keywords: 'demo interactive' },

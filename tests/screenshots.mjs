@@ -16,6 +16,8 @@ const pages = [
   ['natural-deduction', '/research/natural-deduction/'],
   ['causal-interventions', '/research/causal-interventions/'],
   ['writing', '/writing/'],
+  ['fiction', '/writing/fiction/'],
+  ['fiction-hope', '/writing/fiction/hope/'],
   ['404', '/404.html'],
 ];
 

@@ -9,7 +9,8 @@
 <div class="hero__field" aria-hidden="true">
   <picture>
     <source srcset="/hero-poster.avif" type="image/avif" />
-    <img class="hero__poster" src="/hero-poster.png" alt="" width="1600" height="900" decoding="async" fetchpriority="high" />
+    <!-- Decorative: empty alt, and the whole field is aria-hidden. -->
+    <img class="hero__poster" src="/hero-poster.png" alt="" role="presentation" width="1600" height="900" decoding="async" fetchpriority="high" />
   </picture>
   <canvas class="hero__canvas" data-field width="300" height="150"></canvas>
   <div class="hero__mask"></div>

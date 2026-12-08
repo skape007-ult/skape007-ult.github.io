@@ -13,6 +13,12 @@ if (!existsSync(new URL('public/Sahil_Paliwal_CV.pdf', root))) {
   files.push('Add the CV at public/Sahil_Paliwal_CV.pdf (the CV links point to /Sahil_Paliwal_CV.pdf and will 404 until it exists)');
   console.warn('\n[todo] public/Sahil_Paliwal_CV.pdf is missing: the CV links are kept and will 404 until the file is added.\n');
 }
+for (const report of site.writing?.reports ?? []) {
+  if (report.file && !existsSync(new URL(report.file, root))) {
+    files.push(`Add ${report.file} (the Writing entry links to ${report.url} and will 404 until it exists)`);
+    console.warn(`[todo] ${report.file} is missing: the link is kept and will 404 until the file is added.`);
+  }
+}
 if (files.length) sections.push(['Files', files]);
 if (site.todos?.length) sections.push(['src/content/site.yaml', site.todos]);
 

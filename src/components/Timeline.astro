@@ -17,7 +17,8 @@ interface Item {
 }
 
 const items: Item[] = [
-  ...projects.map(
+  // Planned work has no dates yet, so it stays off the timeline.
+  ...projects.filter((p) => p.data.status !== 'planned').map(
     (p): Item => ({
       kind: 'Research',
       sort: p.data.sort,

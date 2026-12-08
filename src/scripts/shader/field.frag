@@ -1,8 +1,8 @@
 #version 300 es
 precision highp float;
 
-// Activation field: a token x layer grid of soft cells. A vertical probe line
-// drifts across it and lights the cells it crosses. Purely decorative.
+// Activation field: a token x layer grid of soft cells. An invisible probe position
+// drifts across it and lights the cells it passes. Purely decorative.
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -56,11 +56,5 @@ void main() {
   col = mix(col, mix(uAccent, uNeg, negative), lit * 0.92);
   col += uAccent * glow * 0.03;
 
-  vec3 outColor = mix(uBg, col, cell);
-
-  // The probe itself: a one-pixel line.
-  float lineDist = abs(vUv.x - uProbe) * uRes.x;
-  outColor = mix(outColor, uAccent, (1.0 - smoothstep(0.5, 1.5, lineDist)) * 0.5);
-
-  fragColor = vec4(outColor, 1.0);
+  fragColor = vec4(mix(uBg, col, cell), 1.0);
 }

@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { CASE_STUDIES, PAGES, VIEWPORTS } from './pages';
+import { CASE_STUDIES, PAGES, SECTIONS, VIEWPORTS } from './pages';
 
 const READOUTS: Record<string, [value: string, label: string][]> = {
   '/': [
-    ['0.895', 'AUROC of a classifier that never sees the premise (Corr2Cause official test split)'],
-    ['4 / 32', 'steering comparisons beating all 20 matched controls; none survives multiple-comparison correction'],
-    ['86%', 'labels predicted by the hypothesis string alone (an early claim was retracted)'],
+    ['0.895', 'AUROC from text alone, without the premise; probes never beat text-only baselines'],
     ['4,216–9,868', 'steps to first reach 95% test accuracy across three seeds'],
     ['0.86', 'of phase-diagram cells matching numerical theory (n=2, m=1)'],
     ['86.9%', 'greedy accuracy on 8,622 held-out theorems'],
@@ -31,7 +29,7 @@ test.describe('content', () => {
     await expect(page.locator('.hero__status')).toHaveText('Now: pre-registered LoRA fine-tuning follow-up (in progress)');
     await expect(page.getByRole('link', { name: /View research/ })).toBeVisible();
     await expect(page.locator('#writing')).toContainText('First post coming in January 2027.');
-    for (const id of ['research', 'projects', 'now', 'timeline', 'about', 'writing']) {
+    for (const id of SECTIONS) {
       await expect(page.locator(`section#${id}`)).toBeVisible();
     }
   });
@@ -71,10 +69,94 @@ test.describe('content', () => {
     await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
   });
 
-  test('writing ships empty', async ({ page }) => {
+  test('writing lists the IPQ report and fiction, with no posts yet', async ({ page, request }) => {
     await page.goto('/writing/');
     await expect(page.locator('main')).toContainText('First post coming in January 2027.');
     await expect(page.locator('.postlist')).toHaveCount(0);
+    const report = page.getByRole('link', {
+      name: 'To what extent do different LLM architectures (Dense, Mixture-of-Experts, Quantized) impact energy consumption and carbon emissions?',
+    });
+    await expect(report).toHaveAttribute('href', '/IPQ_report.pdf');
+    await expect(page.locator('main')).toContainText('Cambridge International Project Qualification · 2026 · 5,000 words');
+    await expect(page.locator('main').getByRole('link', { name: 'Fiction', exact: true })).toHaveAttribute('href', '/writing/fiction/');
+    for (const path of ['/', '/writing/']) {
+      const text = (await (await request.get(path)).text()).toLowerCase();
+      expect(text, path).not.toContain('peer-reviewed');
+      expect(text, path).not.toMatch(/\bpublished\b/);
+    }
+  });
+
+  test('fiction page lists Hope first and stories are verbatim', async ({ page }) => {
+    await page.goto('/writing/fiction/');
+    await expect(page.locator('main')).toContainText(
+      'Life: a 28-page, 12,000-word anthology of short stories exploring time, entropy and identity, written over four years.',
+    );
+    const cards = page.locator('.story-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toContainText('Hope');
+    await expect(cards.nth(1)).toContainText('Just do it');
+
+    await page.goto('/writing/fiction/hope/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hope');
+    const hope = page.locator('.story__body');
+    await expect(hope).toContainText('As he hung to a fragile piece of string, balancing himself through sheer willpower, he stared at the void of emptiness and despair.');
+    await expect(hope).toContainText('It is truly remarkable how a figment of imagination can help a person reach happiness, after being inches away from depression.');
+
+    await page.goto('/writing/fiction/just-do-it/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Just do it');
+    const just = page.locator('.story__body');
+    await expect(just).toContainText('I feel it. I feel the shuddered breaths.');
+    await expect(just).toContainText('With that, I close my eyes and let the freezing water of the cold shower hit my face.');
+  });
+
+  test('builds, talks, honours, beyond research and news', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hero__seeking')).toHaveText('Looking for summer 2027 research positions in interpretability and evaluation.');
+    const builds = page.locator('#builds');
+    for (const name of ['Chess960 engine', 'J.A.R.V.I.S.', 'Manim maths visualiser', 'Serial Typist']) await expect(builds).toContainText(name);
+    await expect(builds.locator('a[href*="github.com"]')).toHaveCount(0);
+
+    const talk = page.locator('#talks').getByRole('link', { name: /Watch on YouTube/ });
+    await expect(talk).toHaveAttribute('href', 'https://www.youtube.com/watch?v=-AxMY0E9rDk');
+    await expect(page.locator('#talks')).toContainText('Why should we fear Artificial Intelligence?');
+    await expect(page.locator('#talks')).toContainText('600+');
+
+    const honours = page.locator('#honours li');
+    await expect(honours).toHaveCount(7);
+    await expect(honours.nth(0)).toContainText('Top in the World');
+    await expect(page.locator('#honours')).toContainText('Mathematics A*, Computer Science A*, Further Mathematics A');
+    await expect(page.locator('#honours')).toContainText('Top 10 of 200 teams judged by Microsoft');
+
+    const beyond = page.locator('#beyond li');
+    await expect(beyond).toHaveCount(4);
+    await expect(page.locator('#beyond')).toContainText('Representing 2,000+ students');
+    await expect(page.locator('#beyond')).toContainText('13 conferences, 6 Best Delegate awards');
+
+    const news = page.locator('#news li');
+    await expect(news).toHaveCount(1);
+    await expect(news.first()).toContainText('Dec 2026');
+    await expect(news.first()).toContainText('Abstract on causal-probe submitted to the ASSU Undergraduate Research Conference.');
+  });
+
+  test('research cards lead with findings, figures and the grokking demo', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.locator('[data-card]');
+    await expect(tiles.nth(0)).not.toContainText('retracted');
+    await expect(tiles.nth(0)).not.toContainText('multiple-comparison');
+    await expect(page.locator('.tile__figure img')).toHaveCount(3);
+    for (const alt of await page.locator('.tile__figure img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt')))) {
+      expect(alt?.length).toBeGreaterThan(20);
+    }
+    await expect(page.locator('.tile__demo')).toHaveAttribute('href', 'https://skape007-ult.github.io/grokking-visualiser/');
+    await expect(page.locator('.timeline')).not.toContainText('Planned');
+  });
+
+  test('nav labels match section titles', async ({ page }) => {
+    await page.goto('/');
+    for (const link of await page.locator('.nav__links a[data-nav-section]').all()) {
+      const id = await link.getAttribute('data-nav-section');
+      await expect(page.locator(`#${id}-title`)).toHaveText((await link.textContent())!.trim());
+    }
   });
 
   test('404 page', async ({ page }) => {

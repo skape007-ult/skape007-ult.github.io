@@ -5,19 +5,27 @@ import BentoGrid from '../components/BentoGrid.astro';
 import NowCard from '../components/NowCard.astro';
 import Timeline from '../components/Timeline.astro';
 import BioToggle from '../components/BioToggle.astro';
-import { getSite, isoDate } from '../lib/site';
+import SectionHead from '../components/SectionHead.astro';
+import WritingList from '../components/WritingList.astro';
+import { getNews, getSite, isoDate, monthLabel } from '../lib/site';
 
 const site = await getSite();
+const news = await getNews();
 
 const sections = [
   { id: 'research', label: 'Research' },
-  { id: 'projects', label: 'Other work' },
+  { id: 'builds', label: 'Builds' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'talks', label: 'Talks' },
+  { id: 'honours', label: 'Honours' },
+  { id: 'beyond', label: 'Beyond research' },
+  { id: 'news', label: 'News' },
   { id: 'now', label: 'Now' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'about', label: 'About' },
-  { id: 'writing', label: 'Writing' },
 ];
-const idx = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+const idx = (id: string) => sections.findIndex((s) => s.id === id) + 1;
+const label = (id: string) => sections.find((s) => s.id === id)!.label;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -52,37 +60,33 @@ const jsonLd = {
 
     <div class="home__main">
       <section class="section" id="research" aria-labelledby="research-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('research')}</span>
-          <h2 class="section__title" id="research-title">Research</h2>
-        </header>
+        <SectionHead id="research" index={idx('research')} title={label('research')} />
         <BentoGrid />
       </section>
 
-      <section class="section" id="projects" aria-labelledby="projects-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('projects')}</span>
-          <h2 class="section__title" id="projects-title">Other work</h2>
-        </header>
+      <section class="section" id="builds" aria-labelledby="builds-title" data-section>
+        <SectionHead id="builds" index={idx('builds')} title={label('builds')} />
         <ul class="rows">
           {
-            site.other_work.map((w) => (
+            site.builds.map((b) => (
               <li class="row">
                 <h3 class="row__title">
-                  {w.url ? (
-                    <a class="link" href={w.url} rel="noopener">
-                      {w.title}
+                  {b.url ? (
+                    <a class="link" href={b.url} rel="noopener">
+                      {b.title}
                     </a>
                   ) : (
-                    w.title
+                    b.title
                   )}
                 </h3>
-                <p class="row__text">{w.text}</p>
-                {w.readout && (
+                <p class="row__text">{b.text}</p>
+                {b.readout ? (
                   <p class="row__num">
-                    <span class="row__value">{w.readout.value}</span>
-                    <span class="row__label">{w.readout.label}</span>
+                    <span class="row__value">{b.readout.value}</span>
+                    <span class="row__label">{b.readout.label}</span>
                   </p>
+                ) : (
+                  <span class="row__num" aria-hidden="true" />
                 )}
               </li>
             ))
@@ -90,28 +94,109 @@ const jsonLd = {
         </ul>
       </section>
 
+      <section class="section" id="writing" aria-labelledby="writing-title" data-section>
+        <SectionHead id="writing" index={idx('writing')} title={label('writing')}>
+          <a class="section__note link" href="/writing/">All writing</a>
+        </SectionHead>
+        <WritingList />
+        <p class="empty empty--note"><span class="empty__glyph" aria-hidden="true">[ ]</span>{site.writing_note}</p>
+      </section>
+
+      <section class="section" id="talks" aria-labelledby="talks-title" data-section>
+        <SectionHead id="talks" index={idx('talks')} title={label('talks')} />
+        <ul class="rows">
+          {
+            site.talks.map((t) => (
+              <li class="row">
+                <h3 class="row__title">“{t.title}”</h3>
+                <p class="row__text">{t.text}</p>
+                <p class="row__num">
+                  {t.url ? (
+                    <a class="link row__link" href={t.url} rel="noopener">
+                      Watch on YouTube <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <span class="row__label">Recording link coming</span>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="section" id="honours" aria-labelledby="honours-title" data-section>
+        <SectionHead id="honours" index={idx('honours')} title={label('honours')} />
+        <ul class="honours">
+          {
+            site.honours.map((h) => (
+              <li>
+                <span class="honours__title">{h.title}</span>
+                {h.detail && <span class="honours__detail">{h.detail}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="section" id="beyond" aria-labelledby="beyond-title" data-section>
+        <SectionHead id="beyond" index={idx('beyond')} title={label('beyond')} />
+        <ul class="cells">
+          {
+            site.beyond.map((b) => (
+              <li class="cell">
+                <h3 class="cell__title">
+                  {b.url ? (
+                    <a class="link" href={b.url} rel="noopener">
+                      {b.title}
+                    </a>
+                  ) : (
+                    b.title
+                  )}
+                </h3>
+                <p class="cell__text">{b.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="section" id="news" aria-labelledby="news-title" data-section>
+        <SectionHead id="news" index={idx('news')} title={label('news')} />
+        <ol class="news">
+          {
+            news.map((n) => (
+              <li>
+                <time datetime={n.data.date}>{monthLabel(n.data.date)}</time>
+                <p>
+                  {n.data.url ? (
+                    <a class="link" href={n.data.url}>
+                      {n.data.text}
+                    </a>
+                  ) : (
+                    n.data.text
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
       <section class="section" id="now" aria-labelledby="now-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('now')}</span>
-          <h2 class="section__title" id="now-title">Now</h2>
+        <SectionHead id="now" index={idx('now')} title={label('now')}>
           <p class="section__note">Updated <time datetime={isoDate(site.now_updated)}>{isoDate(site.now_updated)}</time></p>
-        </header>
+        </SectionHead>
         <NowCard />
       </section>
 
       <section class="section" id="timeline" aria-labelledby="timeline-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('timeline')}</span>
-          <h2 class="section__title" id="timeline-title">Timeline</h2>
-        </header>
+        <SectionHead id="timeline" index={idx('timeline')} title={label('timeline')} />
         <Timeline />
       </section>
 
       <section class="section" id="about" aria-labelledby="about-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('about')}</span>
-          <h2 class="section__title" id="about-title">About</h2>
-        </header>
+        <SectionHead id="about" index={idx('about')} title={label('about')} />
         <div class="about">
           <BioToggle />
           <dl class="facts">
@@ -137,18 +222,12 @@ const jsonLd = {
             </div>
             <div>
               <dt>Also</dt>
-              <dd>{site.fiction}</dd>
+              <dd>
+                <a class="link" href="/writing/fiction/">{site.fiction}</a>
+              </dd>
             </div>
           </dl>
         </div>
-      </section>
-
-      <section class="section" id="writing" aria-labelledby="writing-title" data-section>
-        <header class="section__head">
-          <span class="section__idx" aria-hidden="true">{idx('writing')}</span>
-          <h2 class="section__title" id="writing-title">Writing</h2>
-        </header>
-        <p class="empty"><span class="empty__glyph" aria-hidden="true">[ ]</span>{site.writing_note}</p>
       </section>
     </div>
   </div>

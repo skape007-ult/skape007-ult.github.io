@@ -30,6 +30,41 @@ export async function getPosts(): Promise<CollectionEntry<'writing'>[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** News, newest first. */
+export async function getNews(): Promise<CollectionEntry<'news'>[]> {
+  const all = await getCollection('news');
+  return all.sort((a, b) => b.data.date.localeCompare(a.data.date));
+}
+
+export const MAX_STORIES = 2;
+
+/** Short stories: the featured one first, then by `order`. At most two are shown. */
+export async function getStories(): Promise<CollectionEntry<'fiction'>[]> {
+  const all = (await getCollection('fiction', ({ data }) => !data.draft)).sort(
+    (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order,
+  );
+  if (all.length > MAX_STORIES) {
+    console.warn(`[fiction] ${all.length} stories found; only the first ${MAX_STORIES} are shown.`);
+  }
+  return all.slice(0, MAX_STORIES);
+}
+
+export function wordCount(text: string | undefined): number {
+  return (text ?? '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** "2026-12" → "Dec 2026"; "2026-12-08" → "8 Dec 2026". */
+export function monthLabel(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const label = new Date(Date.UTC(year!, (month ?? 1) - 1, day ?? 1)).toLocaleDateString('en-GB', {
+    month: 'short',
+    year: 'numeric',
+    ...(day ? { day: 'numeric' } : {}),
+    timeZone: 'UTC',
+  });
+  return label;
+}
+
 /**
  * Position of a readout on its scale, as fractions between 0 and 1.
  * Understands "0.895", "86%", "4 / 32" and ranges such as "4,216–9,868".

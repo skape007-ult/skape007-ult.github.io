@@ -8,7 +8,7 @@ import { serve } from './server.mjs';
 
 const remote = process.argv[2];
 const runs = remote ? 1 : 3;
-const paths = ['/', '/research/causal-probe/', '/404.html'];
+const paths = ['/', '/research/causal-probe/', '/writing/fiction/', '/writing/fiction/hope/', '/404.html'];
 const GATES = { performance: 95, accessibility: 100, 'best-practices': 100, seo: 100 };
 const LIMITS = { lcp: 1800, cls: 0.01, tbt: 100 };
 

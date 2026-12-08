@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PAGES } from './pages';
+import { PAGES, SECTIONS } from './pages';
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -17,11 +17,11 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.footer a[href="https://github.com/skape007-ult"]')).toBeVisible();
 
     const values = await page.locator('[data-readout-value]').allTextContents();
-    expect(values).toEqual(['0.895', '4 / 32', '86%', '4,216–9,868', '0.86', '86.9%']);
+    expect(values).toEqual(['0.895', '4,216–9,868', '0.86', '86.9%']);
     await expect(page.locator('.row__value').first()).toHaveText('84.8%');
     await expect(page.locator('[data-readout][data-armed]')).toHaveCount(0);
 
-    for (const id of ['research', 'projects', 'now', 'timeline', 'about', 'writing']) {
+    for (const id of SECTIONS) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('[data-js-only]').first()).toBeHidden();
@@ -33,7 +33,7 @@ test.describe('without JavaScript', () => {
     await page.getByText('Long', { exact: true }).click();
     await expect(page.locator('p[data-bio="long"]')).toBeVisible();
     await page.getByText('Menu', { exact: true }).click();
-    await expect(page.locator('.nav__menu-panel a', { hasText: 'Research' })).toBeVisible();
+    await expect(page.locator('.nav__menu-panel').getByRole('link', { name: 'Research', exact: true })).toBeVisible();
   });
 
   test('case studies and 404 render', async ({ page }) => {

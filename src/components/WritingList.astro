@@ -1,0 +1,51 @@
+---
+import { getSite, getStories, wordCount } from '../lib/site';
+
+interface Props {
+  /** Heading level for entry titles. */
+  level?: 'h2' | 'h3';
+}
+
+const { level: Heading = 'h3' } = Astro.props;
+const site = await getSite();
+const stories = await getStories();
+---
+
+<ul class="entries">
+  {
+    site.writing.reports.map((report) => (
+      <li class="entry">
+        <p class="entry__meta">
+          {report.kind} · {report.meta}
+        </p>
+        <Heading class="entry__title">
+          <a class="link" href={report.url} type="application/pdf">
+            {report.title}
+          </a>
+        </Heading>
+        <p class="entry__text">{report.text}</p>
+        <p class="entry__links">
+          <a class="entry__cta" href={report.url} type="application/pdf">
+            Read the report <span>PDF ↗</span>
+          </a>
+        </p>
+      </li>
+    ))
+  }
+  <li class="entry">
+    <p class="entry__meta">Short stories</p>
+    <Heading class="entry__title"><a class="link" href="/writing/fiction/">Fiction</a></Heading>
+    <p class="entry__text">{site.writing.fiction}</p>
+    {
+      stories.length > 0 && (
+        <p class="entry__links">
+          {stories.map((story) => (
+            <a class="entry__cta" href={`/writing/fiction/${story.id}/`}>
+              {story.data.title} <span>{wordCount(story.body).toLocaleString('en-US')} words →</span>
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </li>
+</ul>

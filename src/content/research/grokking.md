@@ -12,6 +12,11 @@ readouts:
   - value: "4,216–9,868"
     label: "steps to first reach 95% test accuracy across three seeds"
     scaleMax: 25000
+figure:
+  src: ../../assets/figures/grokking-baseline.png
+  alt: "Two plots against training step on a log scale for (a+b) mod 97 with weight decay 1.0 and 30% of the data: train accuracy reaches 1.0 after about 100 steps while test accuracy rises only near step 10,000; the matching train and test cross-entropy loss curves."
+  path: notes/plots/phase0_baseline.png
+  url: https://github.com/skape007-ult/grokking-visualiser/blob/main/notes/plots/phase0_baseline.png
 links:
   repo: https://github.com/skape007-ult/grokking-visualiser
   demo: https://skape007-ult.github.io/grokking-visualiser/
