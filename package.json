@@ -1,0 +1,48 @@
+{
+  "name": "skape007-ult.github.io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal research website of Sahil Paliwal",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/todos.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "assets": "node scripts/generate-assets.mjs",
+    "poster": "node scripts/capture-poster.mjs",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "screenshots": "node tests/screenshots.mjs",
+    "lighthouse": "node tests/lighthouse.mjs",
+    "sizes": "node tests/sizes.mjs",
+    "check": "astro check && npm run build && playwright test --project=chromium"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "ogl": "^1.0.11",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "lighthouse": "^13.7.0",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  }
+}
