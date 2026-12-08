@@ -46,11 +46,3 @@ test.describe('probe', () => {
   });
 });
 
-test.describe('probe without tracing', () => {
-  test.skip(({ browserName }) => browserName !== 'firefox');
-  test.use({ trace: 'off' });
-  test('B tracing off', async ({ page }) => {
-    await live(page);
-    await new AxeBuilder({ page }).analyze();
-  });
-});
