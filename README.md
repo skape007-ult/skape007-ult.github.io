@@ -1,0 +1,175 @@
+# skape007-ult.github.io
+
+Personal research website of Sahil Paliwal. Live at <https://skape007-ult.github.io/>.
+
+Static site built with [Astro](https://astro.build/) 7 and [Tailwind CSS](https://tailwindcss.com/) 4. No client framework, no analytics, no cookies, no third-party embeds. Fonts (Geist Sans, Geist Mono, Geist Pixel; SIL OFL 1.1) are self-hosted.
+
+## Run locally
+
+Requires Node 22.23.4 or newer (Node 24 or 26 LTS recommended).
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server with live reload |
+| `npm run build` | Regenerates `TODO.md`, then builds the site into `dist/` |
+| `npm run preview` | Serves `dist/` locally |
+| `npm run check` | Type-check, build, and run the Chromium test suite |
+| `npm test` | Playwright tests in Chromium, WebKit and Firefox (build first; run `npx playwright install` once) |
+| `npm run sizes` | Prints the JS / CSS / font size table and checks the budgets |
+| `npm run lighthouse` | Lighthouse (mobile), median of three runs per page against the local build |
+| `npm run lighthouse -- https://skape007-ult.github.io` | One Lighthouse run per page against the live site |
+| `npm run screenshots -- 4` | Review screenshots into `tests/screenshots/round-4/` |
+| `npm run assets` | Regenerates favicons and the grain tile |
+| `npm run poster` | Re-captures the static hero fallback from the live shader (build first, rebuild after) |
+
+## Edit text
+
+Everything that is not a research project lives in one file: [`src/content/site.yaml`](src/content/site.yaml). Name, tagline, short and long bio, links, the Now card (`now` and `now_updated`), education, experience, community, skills, other work and the Writing note are all there. Edit, save, and the site rebuilds.
+
+The file is validated at build time against the schema in [`src/content.config.ts`](src/content.config.ts), so a typo in a field name fails the build with a readable message instead of shipping a broken page.
+
+### TODOs
+
+Anything still missing is listed under `todos:` in `site.yaml` or in a project's frontmatter. These never appear on the site. Every build collects them into [`TODO.md`](TODO.md).
+
+## Add or edit a research project
+
+Each project is one Markdown file in [`src/content/research/`](src/content/research/). The file name becomes the URL: `grokking.md` is served at `/research/grokking/`. The frontmatter drives the home-page tile, the case-study header and the Open Graph image; the body is the case study.
+
+```markdown
+---
+title: "Grokking on modular addition"
+cardTitle: "Grokking on modular addition"   # optional, title used on the home-page tile
+name: grokking                               # short machine name shown in metadata
+order: 2                                     # position in the grid and in j/k navigation
+sort: 2026.10                                # timeline order only (newest first), never shown
+status: done                                 # done | in-progress | planned
+dates: "Oct – Nov 2026"
+size: small                                  # large (8 cols x 2 rows) | small (4 cols) | half (6 cols)
+summary: "One or two sentences. Shown on the case study and used as the meta description."
+readouts:
+  - value: "4,216–9,868"                     # shown exactly as written
+    label: "steps to first reach 95% test accuracy across three seeds"
+    scaleMax: 25000                          # optional: draws the 2px scale bar
+links:
+  repo: https://github.com/skape007-ult/grokking-visualiser
+  demo: https://skape007-ult.github.io/grokking-visualiser/
+# codeOnRequest: true                        # shows "Code available on request" instead of links
+# notes:                                     # extra chips under the header
+#   - status: abstract-submitted
+#     text: "Conference name"
+# followUp:                                  # a clearly labelled follow-up block
+#   status: in-progress
+#   title: "Follow-up: ..."
+#   text: "..."
+# demo:                                      # click-to-load iframe, never loads on its own
+#   url: https://example.com/demo/
+#   title: "Demo title"
+#   poster: /demos/demo.avif                 # optional screenshot in public/
+todos:
+  - "Anything still missing; collected into TODO.md"
+---
+
+## Question
+
+...
+
+## Approach
+
+...
+
+## Results
+
+- ...
+
+## Limitations & negative results
+
+- ...
+```
+
+Use these four `##` headings; leave one out if there is nothing to say yet (and add a line under `todos`). The Links section is generated from the frontmatter.
+
+Statuses are always shown as text plus colour. Unfinished work must use `in-progress` or `planned`; a `planned` project is labelled "Planned" on its tile, its case study, the timeline, the command palette and its social image.
+
+## Add a post
+
+Posts are Markdown or MDX files in [`src/content/writing/`](src/content/writing/). The folder ships empty and the site shows the `writing_note` from `site.yaml` until the first post exists. `first-post.md` is served at `/writing/first-post/`.
+
+```markdown
+---
+title: "Post title"
+description: "One sentence, used as the meta description."
+date: 2027-01-15
+math: true          # loads the KaTeX stylesheet on this page (also detected from $...$ in the text)
+# draft: true       # keeps the post out of the build
+---
+
+Inline maths such as $a + b \equiv c \pmod{97}$ and display maths:
+
+$$
+\mathrm{logit}(c) = \sum_{k} A_k \cos\!\left(\frac{2\pi k (a + b - c)}{97}\right)
+$$
+```
+
+Maths is rendered at build time (remark-math and KaTeX), so no JavaScript is shipped for it.
+
+## Replace the CV
+
+Put the PDF at `public/Sahil_Paliwal_CV.pdf` (exact name). Every CV link on the site points to `/Sahil_Paliwal_CV.pdf`. If the file is missing the build prints a warning and adds an entry to `TODO.md`; the links stay in place.
+
+## Visuals
+
+The hero shows a small WebGL "activation field". It is optional by design:
+
+- It is loaded lazily after the page has finished loading, renders at reduced resolution, is capped at 30 fps, and stops when the hero is off screen or the tab is hidden.
+- A static poster is shown instead when the visitor prefers reduced motion, has Save-Data on, has no WebGL2, has 4 or fewer CPU cores or 4 GB or less of memory, or has switched visuals off.
+- Visitors can switch it with "Visuals: on/off" in the footer or "Toggle visuals" in the command palette. The choice is stored in `localStorage` (`visuals`), nowhere else.
+
+To turn visuals off by default, set this in `src/content/site.yaml`:
+
+```yaml
+visuals_default: "off"
+```
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `⌘K` / `Ctrl K`, or `/` | Command palette |
+| `j` / `k` | Next / previous project |
+| `g` then `r`, `a`, `c`, `h` | Research, About, CV, home |
+| `?` | Shortcut help |
+| `~` | Terminal |
+
+## Project layout
+
+```text
+src/
+  content/site.yaml          all site-wide text
+  content/research/*.md      one file per research project
+  content/writing/           posts (empty for now)
+  content.config.ts          content schemas
+  components/, layouts/      Astro components
+  pages/                     routes, including build-time Open Graph images (og/[slug].png.ts)
+  scripts/                   vanilla TypeScript: palette, keys, readouts, spotlight, shader, terminal
+  styles/tokens.css          design tokens (colour, type, motion)
+  styles/global.css          all component styles
+public/                      favicons, hero poster, grain tile, robots.txt, CV
+scripts/                     asset, poster and TODO generators
+tests/                       Playwright specs, Lighthouse, size report, screenshots
+```
+
+## How deploy works
+
+Pushing to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): it builds the site with the official Astro action and publishes `dist/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). The workflow can also be started by hand from the Actions tab. Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml), which type-checks, builds and runs the Chromium tests.
+
+The "Last updated" date in the footer is the date of the latest commit.
+
+## Licence
+
+Fonts in `src/assets/fonts/` are licensed under the SIL Open Font License 1.1 (see `src/assets/fonts/OFL.txt`).
