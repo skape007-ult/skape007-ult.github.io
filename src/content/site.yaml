@@ -1,0 +1,98 @@
+# All site-wide text lives here. Edit, save, rebuild.
+# Anything listed under `todos` is collected into TODO.md at build time and is never shown on the site.
+
+name: Sahil Paliwal
+monogram: SP
+location: Toronto, ON
+eyebrow: "Toronto, ON · University of Toronto · Computer Science"
+tagline: "First-year Computer Science student at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts."
+status_line: "Now: pre-registered LoRA fine-tuning follow-up (in progress)"
+description: "Sahil Paliwal is a first-year Computer Science student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
+
+bio:
+  short: "First-year CS student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
+  long: "I'm a first-year Computer Science student at the University of Toronto, from Mumbai and based in Toronto. I do independent research in mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts. My current project, causal-probe, asks whether small open models that answer Corr2Cause and CLadder questions wrongly still encode the correct answer, with every claim tested against text-only baselines; a pre-registered LoRA fine-tuning follow-up is in progress. I have also studied grokking on modular addition, reproduced Toy Models of Superposition, and trained a 3.25M-parameter transformer from scratch to write formal natural-deduction proofs judged only by an independent verifier. Earlier I was an AI Software Engineering Intern at Techon Dater Systems in Mumbai and a Fellow and Team Lead at The Knowledge Society. I take part in the Toronto AI Safety Initiative's technical paper reading group."
+
+links:
+  email: sahil.paliwal@mail.utoronto.ca
+  github: https://github.com/skape007-ult
+  linkedin: https://www.linkedin.com/in/sahil-paliwal-978676201
+  cv: /Sahil_Paliwal_CV.pdf
+  grokking_visualiser: https://skape007-ult.github.io/grokking-visualiser/
+
+now_updated: 2026-12-07
+now:
+  - label: Fall 2026 courses
+    text: "CSC110, MAT158, MAT223, PHL245"
+  - label: Winter 2027
+    text: "CSC111, CSC240, MAT159, MAT224, PHL233"
+  - label: Research
+    text: "pre-registered LoRA fine-tuning follow-up to causal-probe"
+    status: in-progress
+  - label: Next
+    text: "probes → interventions"
+    status: planned
+
+education:
+  - title: "University of Toronto, St. George"
+    role: "Computer Science (Honours)"
+    dates: "2026–2030"
+    sort: 2026.085
+    details:
+      - "Courses, Fall 2026: CSC110, MAT158, MAT223, PHL245"
+      - "Courses, Winter 2027: CSC111, CSC240, MAT159, MAT224, PHL233"
+  - title: "JBCN International School, Mumbai"
+    role: "Cambridge A Levels"
+    dates: "2026"
+    sort: 2026.01
+    details:
+      - "A Levels 2026: Mathematics A*, Computer Science A*, Further Mathematics A"
+      - "SAT 1560"
+      - "Cambridge IGCSE Mathematics: Top in the World"
+
+experience:
+  - title: "Techon Dater Systems, Mumbai"
+    role: "AI Software Engineering Intern"
+    dates: "2025 · about 5 months"
+    sort: 2025.5
+    details:
+      - "Built a generative-AI course-creation module in Python used by 500+ users."
+  - title: "The Knowledge Society"
+    role: "Fellow and Team Lead"
+    dates: "2023–2025"
+    sort: 2023.0
+    details:
+      - "Led a team redesigning datacenter infrastructure for energy and water efficiency; top 10 of 200 teams as judged by Microsoft."
+
+community:
+  - name: "Toronto AI Safety Initiative (TAISI)"
+    text: "technical paper reading group"
+
+skills:
+  tools: "Python, PyTorch, Hugging Face Transformers, PEFT/LoRA, scikit-learn, NumPy"
+  methods: "linear probing, activation patching, steering with matched controls, pre-registration, bootstrap confidence intervals, multiple-testing correction"
+
+fiction: "I also write fiction (short stories)."
+
+other_work:
+  - title: Serial Typist
+    text: "Camera hand tracking plus keystroke telemetry assigns keypresses to fingers."
+    readout:
+      value: "84.8%"
+      label: "per-event finger assignment (97% hand-level)"
+  - title: nanoGPT experiments
+    text: "A rebuilt tokenizer cut unknown tokens from 12.7% to 3.2%."
+    readout:
+      value: "12.7% → 3.2%"
+      label: "unknown tokens"
+  - title: Cambridge Independent Project Qualification
+    text: "Research report on the energy and carbon cost of Dense, Mixture-of-Experts and Quantized LLM architectures."
+    readout:
+      value: "5,000"
+      label: "words"
+
+writing_note: "First post coming in January 2027."
+
+todos:
+  - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
+  - "Add links for other work if public (Serial Typist, nanoGPT experiments, Cambridge IPQ report)"
