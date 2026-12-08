@@ -334,9 +334,9 @@ async function scan(page: Page, kind: string) {
 
 test.describe('demo pages pass axe with the demos running', () => {
   // In Playwright's Firefox build the page itself crashes part-way through this scan (inside axe's
-  // aria, target-size and hidden-content rules) whenever a demo is live under normal motion, with
-  // or without the demo's content. The demos work there, and the same scan passes in Firefox under
-  // reduced motion (see below) and for the static pages (a11y.spec.ts). Tracked in TODO.md.
+  // aria, target-size and hidden-content rules) when a demo is live: every time under normal
+  // motion, now and then under reduced motion (the scan below, which passes on retry). The demos
+  // themselves work there, and the static pages scan cleanly (a11y.spec.ts). Tracked in TODO.md.
   test.fixme(({ browserName }) => browserName === 'firefox', 'axe crashes the page in the Firefox test build');
 
   for (const demo of DEMOS) {
