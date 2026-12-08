@@ -137,7 +137,7 @@ const research = defineCollection({
     /** Where the case study lives: Research (/research/<id>/) or Builds (/builds/<id>/). */
     section: z.enum(['research', 'builds']).default('research'),
     /** Inline interactive demos shown on the case study, in this order. */
-    demos: z.array(z.enum(['grokking', 'superposition', 'probe', 'typist'])).default([]),
+    demos: z.array(z.enum(['grokking', 'superposition', 'probe', 'typist', 'nanogpt'])).default([]),
     /** Click-to-load interactive demo (never loads on its own). */
     demo: z
       .object({

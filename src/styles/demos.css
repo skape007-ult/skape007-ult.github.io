@@ -1382,3 +1382,178 @@
 html:not(.js) video[data-lazy-video] {
   display: none;
 }
+
+/* Text for screen readers only */
+.dm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* nanoGPT: tokenizer playground, sample browser, in-browser model */
+.ng-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ng-input {
+  min-height: 4.4em;
+}
+
+.cs__body .dm .ng-example {
+  max-width: none;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.ng-panels {
+  display: grid;
+  gap: 20px 28px;
+  margin-top: 18px;
+}
+
+@media (min-width: 860px) {
+  .ng-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ng-panel {
+  min-width: 0;
+}
+
+.cs__body .ng-panel .ty-h {
+  margin-bottom: 0;
+  color: var(--text);
+}
+
+.cs__body .ng-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 34px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs__body .ng-tokens .ng-tok {
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.cs__body .ng-tokens .ng-tok::before {
+  content: none;
+}
+
+.cs__body .ng-tokens .ng-tok--unk {
+  border: 1px dashed var(--viz-3);
+  background: color-mix(in srgb, var(--viz-3) 14%, var(--bg));
+  color: #f3c3a4;
+}
+
+.ng-loss {
+  max-width: 640px;
+}
+
+.ng-chat {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.cs__body .dm .ng-badge {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.cs__body .dm .ng-line {
+  max-width: none;
+  margin: 0;
+  font-size: var(--text-16);
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.cs__body .dm .ng-line + .ng-line {
+  margin-top: 8px;
+}
+
+.cs__body .dm .ng-line--model {
+  min-height: 3.2em;
+  color: var(--text);
+}
+
+.ng-line b {
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ng-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+
+.ng-actions .btn {
+  min-height: 40px;
+}
+
+.ng-progress {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 6px;
+  margin-top: 12px;
+  accent-color: var(--accent);
+}
+
+.ng-form {
+  margin-top: 16px;
+}
+
+.ng-row {
+  display: grid;
+  gap: 0 16px;
+}
+
+@media (min-width: 560px) {
+  .ng-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ng-select {
+  padding-block: 10px;
+  resize: none;
+}
+
+.ng-all td:last-child {
+  min-width: 22ch;
+}

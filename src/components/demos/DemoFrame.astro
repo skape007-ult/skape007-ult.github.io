@@ -4,17 +4,19 @@
 import '../../styles/demos.css';
 
 interface Props {
-  kind: 'grokking' | 'superposition' | 'explorer' | 'typist';
+  kind: 'grokking' | 'superposition' | 'explorer' | 'typist' | 'nanogpt-tokens' | 'nanogpt-samples' | 'nanogpt-live';
   title: string;
   id: string;
   /** Label of the button offered to reduced-motion visitors. */
   loadLabel?: string;
+  /** The demo has no motion of its own, or handles reduced motion itself, so it mounts for everyone. */
+  mountWhenReduced?: boolean;
 }
 
-const { kind, title, id, loadLabel = 'Load interactive version' } = Astro.props;
+const { kind, title, id, loadLabel = 'Load interactive version', mountWhenReduced = false } = Astro.props;
 ---
 
-<section class="dm" data-demo-kind={kind} data-demo-state="static" aria-labelledby={`${id}-title`}>
+<section class="dm" data-demo-kind={kind} data-demo-state="static" data-demo-reduced={mountWhenReduced ? 'mount' : undefined} aria-labelledby={`${id}-title`}>
   <header class="dm__head">
     <h3 class="dm__title" id={`${id}-title`}>{title}</h3>
     <slot name="intro" />

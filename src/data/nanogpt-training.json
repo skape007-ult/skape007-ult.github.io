@@ -1,0 +1,21 @@
+{
+  "source": "nanogpt-experiments@3ea2e9b",
+  "v2": {
+    "from": "training_scripts/train_v2.py (reference run log at the end of the file)",
+    "vocabulary": 4213,
+    "tokens": 625732,
+    "parameters": 4226560,
+    "evaluations": [
+      { "step": 0, "train": 8.3771, "val": 8.3764 },
+      { "step": 1000, "train": 4.3062, "val": 4.5879 },
+      { "step": 2000, "train": 3.9891, "val": 4.4639 },
+      { "step": 3000, "train": 3.7529, "val": 4.4286 },
+      { "step": 4000, "train": 3.5656, "val": 4.4526 },
+      { "step": 5000, "train": 3.4042, "val": 4.4696 },
+      { "step": 6000, "train": 3.2867, "val": 4.5068 },
+      { "step": 7000, "train": 3.1988, "val": 4.53 },
+      { "step": 8000, "train": 3.1421, "val": 4.534 },
+      { "step": 9000, "train": 3.1176, "val": 4.533 }
+    ]
+  }
+}

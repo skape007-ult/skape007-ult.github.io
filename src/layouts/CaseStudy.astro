@@ -5,6 +5,7 @@ import Base from './Base.astro';
 import Readout from '../components/Readout.astro';
 import StatusChip from '../components/StatusChip.astro';
 import GrokkingDemo from '../components/demos/GrokkingDemo.astro';
+import NanogptDemos from '../components/demos/NanogptDemos.astro';
 import ProbeDemos from '../components/demos/ProbeDemos.astro';
 import SuperpositionDemo from '../components/demos/SuperpositionDemo.astro';
 import TypistDemo from '../components/demos/TypistDemo.astro';
@@ -104,11 +105,12 @@ const title = planned ? `Planned: ${data.title}` : data.title;
       {
         data.demos.length > 0 && (
           <>
-            <h2 id="demo">Interactive demo</h2>
+            <h2 id="demo">{data.demos.includes('nanogpt') ? 'Interactive demos' : 'Interactive demo'}</h2>
             {data.demos.map((demo) => {
               if (demo === 'grokking') return <GrokkingDemo />;
               if (demo === 'superposition') return <SuperpositionDemo />;
               if (demo === 'probe') return <ProbeDemos />;
+              if (demo === 'nanogpt') return <NanogptDemos />;
               return <TypistDemo />;
             })}
           </>
