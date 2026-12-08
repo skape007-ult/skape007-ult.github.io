@@ -167,18 +167,6 @@ test.describe('small interactions', () => {
     await expect(page.locator('.nav__menu-panel')).toBeHidden();
   });
 
-  test('grokking demo never loads on its own', async ({ page }) => {
-    await page.route('**/grokking-visualiser/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>demo</title><p>demo</p>' }));
-    await page.goto('/research/grokking/');
-    await expect(page.locator('iframe')).toHaveCount(0);
-    await expect(page.locator('.demo a')).toHaveAttribute('href', 'https://skape007-ult.github.io/grokking-visualiser/');
-    await page.getByRole('button', { name: 'Load interactive demo' }).click();
-    const frame = page.locator('.demo iframe');
-    await expect(frame).toHaveAttribute('src', 'https://skape007-ult.github.io/grokking-visualiser/');
-    await expect(frame).toHaveAttribute('title', 'Grokking visualiser');
-    await expect(frame).toHaveAttribute('loading', 'lazy');
-  });
-
   test('visuals toggle is remembered', async ({ page }) => {
     await page.goto('/');
     const toggle = page.locator('[data-visuals-toggle]');

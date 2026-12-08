@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CASE_STUDIES, PAGES, SECTIONS, VIEWPORTS } from './pages';
+import { BUILD_STUDIES, CASE_STUDIES, PAGES, SECTIONS, VIEWPORTS } from './pages';
 
 const READOUTS: Record<string, [value: string, label: string][]> = {
   '/': [
@@ -217,6 +217,7 @@ test.describe('meta', () => {
     }
     const sitemap = await (await request.get('/sitemap-0.xml')).text();
     for (const slug of CASE_STUDIES) expect(sitemap).toContain(`/research/${slug}/`);
+    for (const slug of BUILD_STUDIES) expect(sitemap).toContain(`/builds/${slug}/`);
     expect(sitemap).not.toContain('404');
   });
 

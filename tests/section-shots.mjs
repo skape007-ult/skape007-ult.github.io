@@ -14,11 +14,14 @@ try {
     const page = await context.newPage();
     await page.goto(server.url + path, { waitUntil: 'load' });
     for (const selector of selectors) {
-      const target = page.locator(selector).first();
-      await target.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1400);
-      const name = `${path.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home'}${selector.replace(/\W+/g, '-')}`;
-      await target.screenshot({ path: `${dir}${name}-${width}.png` });
+      // Every match is captured, so one selector can cover all demos on a page.
+      const targets = await page.locator(selector).all();
+      for (const [i, target] of targets.entries()) {
+        await target.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(1400);
+        const name = `${path.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home'}${selector.replace(/\W+/g, '-')}${targets.length > 1 ? `-${i + 1}` : ''}`;
+        await target.screenshot({ path: `${dir}${name}-${width}.png` });
+      }
     }
     await context.close();
   }
