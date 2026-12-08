@@ -1,0 +1,6 @@
+---
+// Holds a demo's script in an inert <template>, so nothing is fetched until the loader needs it.
+// The script has to arrive through this slot: Astro does not bundle a <script> written directly inside a <template>.
+---
+
+<template data-demo-module><slot /></template>

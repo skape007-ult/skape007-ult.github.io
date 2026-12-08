@@ -9,6 +9,11 @@ const explorer = load('probe-explorer.json');
 const curves = load('grokking-curves.json');
 const phase = load('superposition-phase.json');
 const steering = load('probe-steering.json');
+const session = load('typist-session.json');
+const demoFile = (name: string) => JSON.parse(readFileSync(new URL(`../public/demos/${name}`, import.meta.url), 'utf8'));
+const embeddings = demoFile('grokking-embeddings.json');
+const samples = demoFile('nanogpt-samples.json');
+const vocab = demoFile('nanogpt-vocab.json');
 
 const DEMOS = [
   { kind: 'typist', path: '/builds/serial-typist/', load: 'Load the typing analyser' },
@@ -78,7 +83,8 @@ test.describe('grokking scrubber', () => {
     const errors = watch(page);
     const demo = await open(page, 'grokking');
     const seed0 = curves.baseline.seeds[0];
-    await expect(demo.locator('.dm-note')).toContainText(`first reaches 95% at step ${number(seed0.grokStep)}`);
+    const note = demo.locator('.dm-note').first();
+    await expect(note).toContainText(`first reaches 95% at step ${number(seed0.grokStep)}`);
 
     const slider = demo.getByRole('slider', { name: 'Training step (log scale)' });
     await slider.focus();
@@ -94,12 +100,12 @@ test.describe('grokking scrubber', () => {
     await demo.locator('#grok-run-baseline').focus();
     await page.keyboard.press('ArrowRight');
     await expect(demo.locator('#grok-run-noDecay')).toBeChecked();
-    await expect(demo.locator('.dm-note')).toContainText('never reaches 95%');
-    await expect(demo.locator('.dm-note')).toContainText((curves.noDecay.seeds[0].finalTest * 100).toFixed(2) + '%');
+    await expect(note).toContainText('never reaches 95%');
+    await expect(note).toContainText((curves.noDecay.seeds[0].finalTest * 100).toFixed(2) + '%');
     await demo.locator('#grok-seed-0').focus();
     await page.keyboard.press('ArrowRight');
     await expect(demo.locator('#grok-seed-1')).toBeChecked();
-    await expect(demo.locator('.dm-note')).toContainText(`Seed ${curves.noDecay.seeds[1].seed}`);
+    await expect(note).toContainText(`Seed ${curves.noDecay.seeds[1].seed}`);
     expect(errors).toEqual([]);
   });
 
@@ -146,15 +152,24 @@ test.describe('superposition phase diagram', () => {
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft');
     const empirical = phase.phase2.classNames[Number(phase.phase2.majority[0])];
     const theory = phase.phase2.classNames[Number(phase.phase2.theory[0])];
-    await expect(readout).toContainText(`empirical ${empirical}`);
+    await expect(readout).toContainText(`trained ${empirical}`);
     await expect(readout).toContainText(`theory ${theory}`);
 
+    // One grid, three views: trained models, theory, and only the cells where they disagree.
     const disagree = phase.phase2.grid ** 2 - phase.phase2.agreeingCells;
-    const toggle = demo.getByRole('checkbox', { name: `Mark the ${disagree} cells where they disagree` });
-    await toggle.focus();
-    await page.keyboard.press('Space');
-    await expect(demo.locator('.sp-grids')).toHaveClass(/sp-grids--diff/);
-    expect(await demo.locator('.sp-grid').first().locator('.sp-diff').count()).toBe(disagree);
+    const grid = demo.locator('.sp-grids');
+    await expect(grid).toHaveAttribute('data-view', 'trained');
+    await expect(demo.locator('.sp-grid')).toHaveCount(1);
+    await demo.getByRole('radio', { name: 'Trained' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(demo.getByRole('radio', { name: 'Theory' })).toBeChecked();
+    await expect(grid).toHaveAttribute('data-view', 'theory');
+    const theoryCells = await demo.locator('.sp-grid rect').evaluateAll((rects) => rects.map((rect) => /^sp-c(\d)/.exec(rect.getAttribute('class') ?? '')?.[1]).filter(Boolean));
+    expect(theoryCells.sort().join('')).toBe([...phase.phase2.theory].sort().join(''));
+    await page.keyboard.press('ArrowRight');
+    await expect(demo.getByRole('radio', { name: `Disagreements (${disagree})` })).toBeChecked();
+    await expect(grid).toHaveAttribute('data-view', 'diff');
+    await expect(demo.locator('.sp-grid .sp-same')).toHaveCount(phase.phase2.agreeingCells);
 
     const slider = demo.getByRole('slider', { name: 'Sparsity S' });
     await slider.focus();
@@ -325,7 +340,7 @@ async function scan(page: Page, kind: string) {
     await page.getByRole('textbox', { name: 'Typing area' }).focus();
     await page.keyboard.type('the quick brown fox', { delay: 20 });
   }
-  if (kind === 'superposition') await page.getByRole('checkbox', { name: /Mark the/ }).check();
+  if (kind === 'superposition') await page.locator('label[for="sp-view-diff"]').click();
   for (const summary of await page.locator('.dm-details summary').all()) await summary.click();
   await page.waitForTimeout(300);
   const results = await new AxeBuilder({ page }).analyze();
@@ -335,8 +350,9 @@ async function scan(page: Page, kind: string) {
 test.describe('demo pages pass axe with the demos running', () => {
   // In Playwright's Firefox build the page itself crashes part-way through this scan (inside axe's
   // aria, target-size and hidden-content rules) when a demo is live: every time under normal
-  // motion, now and then under reduced motion (the scan below, which passes on retry). The demos
-  // themselves work there, and the static pages scan cleanly (a11y.spec.ts). Tracked in TODO.md.
+  // motion, and in roughly one run in three under reduced motion. The demos themselves work
+  // there, the same scans run in Chromium and WebKit, and the static pages scan cleanly in
+  // Firefox (a11y.spec.ts). Tracked in TODO.md.
   test.fixme(({ browserName }) => browserName === 'firefox', 'axe crashes the page in the Firefox test build');
 
   for (const demo of DEMOS) {
@@ -384,7 +400,9 @@ test.describe('demos with reduced motion', () => {
   }
 
   for (const demo of DEMOS) {
-    test(`${demo.path} passes axe with its demo loaded`, async ({ page }) => {
+    test(`${demo.path} passes axe with its demo loaded`, async ({ page, browserName }) => {
+      // The same crash inside axe as above; with more of each page live it is no longer rare here.
+      test.fixme(browserName === 'firefox', 'axe crashes the page in the Firefox test build');
       await page.goto(demo.path);
       await frame(page, demo.kind).getByRole('button', { name: demo.load }).click();
       await expect(frame(page, demo.kind)).toHaveAttribute('data-demo-state', 'live');
@@ -436,4 +454,301 @@ test.describe('demos without JavaScript', () => {
       }
     });
   }
+});
+
+// What the recorded session typed, rebuilt from the key log exactly as the page does.
+const finalText = (() => {
+  let text = '';
+  for (const [, down, key] of session.events as [number, number, string][]) {
+    if (down !== 1) continue;
+    if (key === 'backspace') text = text.slice(0, -1);
+    else if (key === 'space') text += ' ';
+    else if (key === 'enter') text += '\n';
+    else if (key.length === 1) text += key;
+  }
+  return text;
+})();
+const presses = (session.events as [number, number, string][]).filter(([, down]) => down === 1).length;
+
+test.describe('serial typist replay text', () => {
+  test('the typed text follows the scrubber, from the keyboard', async ({ page }) => {
+    const errors = watch(page);
+    await page.goto('/builds/serial-typist/');
+    const replay = frame(page, 'replay');
+    await replay.scrollIntoViewIfNeeded();
+    await expect(replay).toHaveAttribute('data-demo-state', 'live');
+    const slider = replay.getByRole('slider', { name: 'Position in the session' });
+    const text = replay.locator('.ty-typed__chars');
+    const readout = replay.locator('#ty-replay-readout');
+
+    // Stop playback first so the position only changes when asked.
+    const toggle = replay.locator('.dm-play');
+    if ((await toggle.textContent()) === 'Pause') await toggle.click();
+    await expect(toggle).toHaveText('Play');
+    await slider.focus();
+    await page.keyboard.press('Home');
+    await expect(text).toHaveText('');
+    await expect(readout).toContainText(`0 of ${presses} key presses`);
+    await page.keyboard.press('End');
+    expect(await text.evaluate((el) => el.textContent)).toBe(finalText);
+    await expect(readout).toContainText(`${presses} of ${presses} key presses`);
+    await expect(replay.locator('.ty-caret')).toBeVisible();
+
+    // Speed is a radio group: arrow keys change it, and the video follows.
+    await replay.locator('#ty-speed-1').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(replay.locator('#ty-speed-2')).toBeChecked();
+    expect(await page.locator('video[data-replay-video]').evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(2);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(replay.locator('#ty-speed-0\\.5')).toBeChecked();
+    expect(errors).toEqual([]);
+  });
+
+  test('play advances the text and stops off-screen', async ({ page }) => {
+    await page.goto('/builds/serial-typist/');
+    const replay = frame(page, 'replay');
+    await replay.scrollIntoViewIfNeeded();
+    await expect(replay).toHaveAttribute('data-demo-state', 'live');
+    const slider = replay.getByRole('slider', { name: 'Position in the session' });
+    await expect(replay.locator('.dm-play')).toHaveText('Pause');
+    await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(replay.locator('.dm-play')).toHaveText('Play');
+    const stopped = await slider.inputValue();
+    await page.waitForTimeout(300);
+    expect(await slider.inputValue()).toBe(stopped);
+  });
+});
+
+test.describe('serial typist replay text with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('shows the final text and a scrubber, with nothing playing', async ({ page }) => {
+    const errors = watch(page);
+    await page.goto('/builds/serial-typist/');
+    const replay = frame(page, 'replay');
+    await replay.scrollIntoViewIfNeeded();
+    await expect(replay).toHaveAttribute('data-demo-state', 'live');
+    expect(await replay.locator('.ty-typed__chars').evaluate((el) => el.textContent)).toBe(finalText);
+    await expect(replay.getByRole('slider', { name: 'Position in the session' })).toBeVisible();
+    await expect(replay.locator('.dm-play')).toBeHidden();
+    await expect(replay.locator('fieldset.dm-seg')).toBeHidden();
+    expect(await replay.locator('.ty-caret').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await page.waitForTimeout(500);
+    expect(await page.locator('video[data-replay-video]').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('serial typist replay text without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the final text', async ({ page }) => {
+    await page.goto('/builds/serial-typist/');
+    expect(await page.locator('.ty-typed__fallback .ty-typed__text').evaluate((el) => el.textContent)).toBe(finalText);
+  });
+});
+
+test.describe('grokking embeddings', () => {
+  test('load with the demo and follow the slider for both runs', async ({ page }) => {
+    const errors = watch(page);
+    const fetched: string[] = [];
+    page.on('request', (request) => /grokking-embeddings/.test(request.url()) && fetched.push(request.url()));
+    await page.goto('/research/grokking/');
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(400);
+    expect(fetched).toEqual([]);
+
+    const demo = await open(page, 'grokking');
+    await expect(demo).toHaveAttribute('data-embeddings', 'ready');
+    expect(fetched).toHaveLength(1);
+    const panels = demo.locator('.gk-panel');
+    await expect(panels).toHaveCount(2);
+    await expect(panels.nth(0)).toContainText('Weight decay 1.0');
+    await expect(panels.nth(1)).toContainText('Weight decay 0');
+    for (const index of [0, 1]) await expect(panels.nth(index).locator('.gk-emb__dot')).toHaveCount(embeddings.p);
+
+    const slider = demo.getByRole('slider', { name: 'Training step (log scale)' });
+    await slider.focus();
+    await page.keyboard.press('End');
+    const last = (run: { steps: number[] }) => `snapshot at step ${number(run.steps[run.steps.length - 1])}`;
+    await expect(panels.nth(0).locator('.gk-emb__status')).toContainText(last(embeddings.baseline));
+    await expect(panels.nth(1).locator('.gk-emb__status')).toContainText(last(embeddings.noDecay));
+    const end = await panels.nth(0).locator('.gk-emb__dot').first().getAttribute('cx');
+    await page.keyboard.press('Home');
+    await expect(panels.nth(0).locator('.gk-emb__status')).toContainText(`snapshot at step ${number(embeddings.baseline.steps[0])}`);
+    expect(await panels.nth(0).locator('.gk-emb__dot').first().getAttribute('cx')).not.toBe(end);
+    expect(errors).toEqual([]);
+  });
+});
+
+const NANOGPT = '/builds/nanogpt/';
+const NG_KINDS = ['nanogpt-tokens', 'nanogpt-samples', 'nanogpt-live'] as const;
+const firstSample = samples.samples.find((s: { prompt: number; temperature: number; seed: number }) => s.prompt === 0 && s.temperature === 0.8 && s.seed === 1);
+
+async function openNanogpt(page: Page, kind: (typeof NG_KINDS)[number]) {
+  await page.goto(NANOGPT);
+  await frame(page, kind).scrollIntoViewIfNeeded();
+  await expect(frame(page, kind)).toHaveAttribute('data-demo-state', 'live');
+  return stage(page, kind);
+}
+
+test.describe('nanoGPT page', () => {
+  test('nothing for the demos is fetched until they are reached', async ({ page }) => {
+    const fetched: string[] = [];
+    page.on('request', (request) => /\/demos\/nanogpt|Nanogpt[^/]*\.js$|nanogpt-worker/.test(request.url()) && fetched.push(request.url()));
+    await page.goto(NANOGPT);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(500);
+    expect(fetched).toEqual([]);
+    for (const kind of NG_KINDS) await expect(frame(page, kind)).toHaveAttribute('data-demo-state', 'static');
+  });
+
+  test('tokenizer playground splits a typed sentence both ways', async ({ page }) => {
+    const errors = watch(page);
+    const demo = await openNanogpt(page, 'nanogpt-tokens');
+    await expect(demo).toHaveAttribute('data-vocab', 'ready');
+    const box = demo.getByRole('textbox', { name: 'Your sentence' });
+    const panels = demo.locator('.ng-panel');
+    await box.focus();
+    const url = page.url();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type("Jim, where's my stapler? gk");
+    // Letters that are site shortcuts elsewhere must only type.
+    expect(page.url()).toBe(url);
+    expect(await panels.nth(0).locator('.ng-tok').allTextContents()).toEqual(['Jim,', "where's", 'my', 'stapler?', 'gk'].map((t) => (new Set(vocab.old.words).has(t) ? t : `${t} (unknown)`)));
+    expect(await panels.nth(1).locator('.ng-tok').allTextContents()).toEqual(['jim', ',', "where's", 'my', 'stapler', '?', 'gk'].map((t) => (new Set(vocab.new.words).has(t) ? t : `${t} (unknown)`)));
+    const unknownNew = ['jim', ',', "where's", 'my', 'stapler', '?', 'gk'].filter((t) => !vocab.new.words.includes(t)).length;
+    await expect(panels.nth(1).locator('.dm-readout')).toContainText(`${unknownNew} of 7 tokens unknown`);
+    await expect(panels.nth(1).locator('.ng-tok--unk')).toHaveCount(unknownNew);
+    expect(errors).toEqual([]);
+  });
+
+  test('sample browser shows the stored replies, chosen from the keyboard', async ({ page }) => {
+    const errors = watch(page);
+    const demo = await openNanogpt(page, 'nanogpt-samples');
+    await expect(demo).toHaveAttribute('data-samples', 'ready');
+    await expect(demo.locator('.ng-badge')).toHaveText('Unedited model output');
+    const reply = demo.locator('.ng-line--model .dm-sr');
+    await expect(reply).toHaveText(firstSample.text);
+    // The visible copy is typed out and ends as the same text.
+    await expect(demo.locator('.ng-line--model [aria-hidden="true"]').first()).toHaveText(firstSample.text, { timeout: 15_000 });
+
+    await demo.locator('#ng-prompt-0').focus();
+    await page.keyboard.press('ArrowRight');
+    await demo.locator('#ng-temp-0\\.8').focus();
+    await page.keyboard.press('ArrowRight');
+    await demo.locator('#ng-seed-1').focus();
+    await page.keyboard.press('ArrowRight');
+    const picked = samples.samples.find((s: { prompt: number; temperature: number; seed: number }) => s.prompt === 1 && s.temperature === 1.1 && s.seed === 2);
+    await expect(reply).toHaveText(picked.text);
+    await expect(demo.locator('.ng-line').first()).toContainText(samples.prompts[1].message);
+    await demo.getByRole('button', { name: 'Replay' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(demo.locator('.ng-line--model [aria-hidden="true"]').first()).toHaveText(picked.text, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('every stored sample is in the table, and none is a training line', async ({ page }) => {
+    await page.goto(NANOGPT);
+    const rows = frame(page, 'nanogpt-samples').locator('table tbody tr');
+    await expect(rows).toHaveCount(samples.total);
+    const replies = await rows.locator('td:last-child').allTextContents();
+    expect(replies).toEqual(samples.samples.map((s: { text?: string; excluded?: boolean }) => (s.excluded ? 'Left out: repeats 8 or more consecutive words from the transcripts' : s.text || '(empty reply)')));
+    expect(samples.samples.filter((s: { excluded?: boolean }) => s.excluded)).toHaveLength(samples.excluded);
+  });
+
+  test('the model loads only on request and writes a reply', async ({ page }) => {
+    test.slow();
+    const errors = watch(page);
+    const weights: string[] = [];
+    page.on('request', (request) => /nanogpt-(model|ngrams)|nanogpt-worker/.test(request.url()) && weights.push(request.url()));
+    const demo = await openNanogpt(page, 'nanogpt-live');
+    const load = demo.getByRole('button', { name: /^Load the model \(\d+\.\d MB\)$/ });
+    await expect(load).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(weights).toEqual([]);
+
+    await load.focus();
+    await page.keyboard.press('Enter');
+    await expect(demo).toHaveAttribute('data-model', 'ready', { timeout: 60_000 });
+    expect(weights.some((url) => url.endsWith('nanogpt-model.bin'))).toBe(true);
+    await expect(demo.getByRole('textbox', { name: 'Your line' })).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Dwight, where is my zzyzx stapler?');
+    await page.keyboard.press('Enter');
+    const status = demo.locator('#ng-status');
+    await expect(status).toContainText(/\d+ tokens in/, { timeout: 60_000 });
+    await expect(status).toContainText('Not in the vocabulary, so sent as <UNK>: zzyzx.');
+    expect((await demo.locator('#ng-reply').textContent())!.length).toBeGreaterThan(0);
+    await expect(demo.locator('.ng-line').first()).toHaveText('Jim: Dwight, where is my zzyzx stapler?');
+    expect(errors).toEqual([]);
+  });
+
+  test('loss chart keeps its numbers in a table and shows read-outs on hover', async ({ page }) => {
+    await page.goto(NANOGPT);
+    const section = page.locator('#ng-loss-title').locator('xpath=ancestor::section');
+    await section.locator('summary').click();
+    await expect(section.locator('tbody tr')).toHaveCount(10);
+    await expect(section).toContainText('TODO: the v3 loss curve.');
+    const dot = section.locator('circle[data-tip]').nth(6);
+    await dot.scrollIntoViewIfNeeded();
+    await dot.hover();
+    await expect(page.locator('[data-chart-tip]')).toContainText('loss at step 3,000');
+  });
+
+  test('no horizontal scroll with the demos running at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const kind of NG_KINDS) await openNanogpt(page, kind);
+    for (const kind of NG_KINDS) await frame(page, kind).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('passes axe with the demos running', async ({ page, browserName }) => {
+    test.fixme(browserName === 'firefox', 'axe crashes the page in the Firefox test build');
+    await page.goto(NANOGPT);
+    for (const kind of NG_KINDS) {
+      await frame(page, kind).scrollIntoViewIfNeeded();
+      await expect(frame(page, kind)).toHaveAttribute('data-demo-state', 'live');
+    }
+    await expect(stage(page, 'nanogpt-samples')).toHaveAttribute('data-samples', 'ready');
+    await expect(stage(page, 'nanogpt-tokens')).toHaveAttribute('data-vocab', 'ready');
+    for (const summary of await page.locator('.dm-details summary').all()) await summary.click();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  });
+});
+
+test.describe('nanoGPT page with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('demos mount, and replies appear whole with no typing animation', async ({ page }) => {
+    const errors = watch(page);
+    const demo = await openNanogpt(page, 'nanogpt-samples');
+    await expect(demo).toHaveAttribute('data-samples', 'ready');
+    await expect(demo.locator('.ng-line--model [aria-hidden="true"]').first()).toHaveText(firstSample.text, { timeout: 1000 });
+    await expect(demo.getByRole('button', { name: 'Replay' })).toBeHidden();
+    await expect(demo.locator('.ty-caret')).toBeHidden();
+    await frame(page, 'nanogpt-tokens').scrollIntoViewIfNeeded();
+    await expect(frame(page, 'nanogpt-tokens')).toHaveAttribute('data-demo-state', 'live');
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('nanoGPT page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the example split, a stored reply, the loss table and the full sample table', async ({ page }) => {
+    await page.goto(NANOGPT);
+    const tokens = frame(page, 'nanogpt-tokens');
+    await expect(tokens.locator('[data-demo-fallback]')).toBeVisible();
+    await expect(tokens.locator('.ng-panel')).toHaveCount(2);
+    expect(await tokens.locator('.ng-panel').nth(0).locator('.ng-tok--unk').count()).toBeGreaterThan(0);
+    const browser = frame(page, 'nanogpt-samples');
+    await expect(browser.locator('[data-demo-fallback] .ng-line--model')).toContainText(firstSample.text);
+    await expect(browser.locator('table tbody tr')).toHaveCount(samples.total);
+    await expect(frame(page, 'nanogpt-live').locator('[data-demo-fallback]')).toContainText('This part needs JavaScript.');
+    await expect(page.locator('#ng-loss-title').locator('xpath=ancestor::section').locator('svg')).toBeVisible();
+  });
 });

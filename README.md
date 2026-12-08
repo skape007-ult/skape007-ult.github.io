@@ -45,7 +45,7 @@ The file is validated at build time against the schema in [`src/content.config.t
 | Beyond research | `beyond` in `site.yaml` |
 | News | [`src/content/news.yaml`](src/content/news.yaml): `date` (`YYYY-MM` or `YYYY-MM-DD`), `text`, optional `url`; sorted newest first |
 
-A report listed under `writing.reports` names its PDF in `file:` (for example `public/IPQ_report.pdf`). If that file is missing, the build warns and adds it to `TODO.md`.
+A report listed under `writing.reports` names its PDF in `file:` (for example `public/IPQ_report.pdf`). The build checks for that file: while it is missing, the entry is shown without a link, the build warns, and the file is listed in `TODO.md`. File names are case-sensitive on GitHub Pages, so `IPQ_Report.pdf` would not serve `/IPQ_report.pdf`.
 
 ### TODOs
 
@@ -165,10 +165,10 @@ figure:
 
 ## Interactive demos
 
-Four case studies carry a demo: [`/builds/serial-typist/`](src/content/research/serial-typist.md), `/research/grokking/`, `/research/causal-probe/` and `/research/superposition/`. A case study opts in through its frontmatter:
+Five case studies carry a demo: [`/builds/serial-typist/`](src/content/research/serial-typist.md), `/builds/nanogpt/`, `/research/grokking/`, `/research/causal-probe/` and `/research/superposition/`. A case study opts in through its frontmatter:
 
 ```yaml
-demos: [grokking]        # any of: typist, grokking, probe, superposition
+demos: [grokking]        # any of: typist, nanogpt, grokking, probe, superposition
 section: builds          # optional: serve the page at /builds/<file-name>/ instead of /research/
 ```
 
@@ -178,11 +178,12 @@ How a demo loads:
 
 - Each demo is a component in [`src/components/demos/`](src/components/demos/) wrapped in `DemoFrame.astro`, with its code in [`src/scripts/demos/`](src/scripts/demos/). The page first shows a static fallback (a figure or the first item, plus tables with every number). This is all that visitors without JavaScript see.
 - The demo's script sits in an inert `<template>` and is fetched only when the frame scrolls to within 200 px of the screen (`loader.ts`). It stops its timers and playback when it scrolls away again.
-- Visitors who prefer reduced motion keep the static fallback and get a "Load …" button; nothing plays on its own for them.
+- Visitors who prefer reduced motion keep the static fallback and get a "Load …" button; nothing plays on its own for them. A demo with no motion of its own, or with its own still presentation, sets `mountWhenReduced` on its frame and loads as usual (the typed-text replay shows the final text and a scrubber; the nanoGPT sample browser shows each reply whole).
+- Larger data is not bundled: the grokking embedding snapshots and the nanoGPT vocabularies and samples are JSON files in `public/demos/`, fetched when their demo opens. The nanoGPT model (13.9 MB with its copy filter) is fetched only when the visitor presses "Load the model", and runs in a web worker.
 - Charts with fixed data (the two causal-probe charts) are rendered at build time and need no script.
 - The home page loads none of this: its JavaScript is the same with or without the demos.
 
-Data: every number in a demo comes from a result file in that project's repository. [`src/data/SOURCES.md`](src/data/SOURCES.md) lists the source file, commit and check for each dataset, and the two commands that regenerate `src/data/*.json`.
+Data: every number in a demo comes from a result file in that project's repository. [`src/data/SOURCES.md`](src/data/SOURCES.md) lists the source file, commit and check for each dataset, and the three commands that regenerate `src/data/*.json` and `public/demos/*`.
 
 Video: the Serial Typist page plays `public/typist-demo.mp4` (muted, looping) with `public/typist-demo-poster.jpg` as its poster. The video element has no source until it nears the screen, so nothing is fetched early; visitors without JavaScript get a plain video with controls. If the file is missing the page shows "Video to be added." instead.
 
@@ -191,10 +192,11 @@ JavaScript per page, gzipped (`npm run sizes` prints this table and fails if a b
 | Page | On load | Demo, loaded on scroll |
 | --- | --- | --- |
 | Home | 4.6 kB (plus the 14.2 kB hero shader, lazy) | none |
-| `/builds/serial-typist/` | 5.7 kB | 7.7 kB |
-| `/research/grokking/` | 5.7 kB | 6.3 kB |
+| `/builds/serial-typist/` | 5.7 kB | 10.2 kB |
+| `/builds/nanogpt/` | 5.7 kB | 4.5 kB (plus a 3.0 kB worker when the model is loaded) |
+| `/research/grokking/` | 5.7 kB | 7.5 kB |
 | `/research/causal-probe/` | 5.7 kB | 3.5 kB |
-| `/research/superposition/` | 5.7 kB | 4.5 kB |
+| `/research/superposition/` | 5.7 kB | 4.6 kB |
 | Every other page | 4.6 kB | none |
 
 Budgets: 35 kB on load for the home page, 10 kB on load for any other page, 12 kB of demo code per page, 70 kB in total on any page.

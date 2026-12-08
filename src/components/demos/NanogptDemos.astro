@@ -1,0 +1,287 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import DemoFrame from './DemoFrame.astro';
+import training from '../../data/nanogpt-training.json';
+import { DEFAULT_SENTENCE, tokenizeNew, tokenizeOld } from '../../scripts/demos/nanogpt-text';
+
+// The demo data is served from public/demos/ and fetched by the demos; the build reads the same files.
+const read = (name: string) => JSON.parse(readFileSync(join(process.cwd(), 'public/demos', name), 'utf8'));
+const vocab = read('nanogpt-vocab.json') as { old: { words: string[] }; new: { words: string[] } };
+const samples = read('nanogpt-samples.json') as {
+  sampling: { topK: number; topP: number; repetitionPenalty: number; maxTokens: number };
+  prompts: { you: string; character: string; message: string }[];
+  total: number;
+  excluded: number;
+  samples: { prompt: number; temperature: number; seed: number; text?: string; excluded?: boolean }[];
+};
+const model = read('nanogpt-model.json') as { bytes: number; bloom: { bits: number; ngram: number } };
+
+const number = (value: number) => value.toLocaleString('en-GB');
+const name = (tag: string) => tag.charAt(0) + tag.slice(1).toLowerCase();
+const megabytes = ((model.bytes + model.bloom.bits / 8) / 1e6).toFixed(1);
+
+const split = (tokens: string[], known: Set<string>) => {
+  const list = tokens.map((token) => ({ token, known: known.has(token) }));
+  return { list, unknown: list.filter((t) => !t.known).length };
+};
+const before = split(tokenizeOld(DEFAULT_SENTENCE), new Set(vocab.old.words));
+const after = split(tokenizeNew(DEFAULT_SENTENCE), new Set(vocab.new.words));
+const first = samples.samples.find((s) => s.prompt === 0 && s.temperature === 0.8 && s.seed === 1)!;
+
+// v2 loss curve, drawn from the ten evaluations in the reference log.
+const evals = training.v2.evaluations;
+const W = 640;
+const H = 250;
+const box = { left: 40, right: 92, top: 14, bottom: 30 };
+const lastStep = evals.at(-1)!.step;
+const yMin = 3;
+const yMax = 9;
+const x = (step: number) => box.left + (step / lastStep) * (W - box.left - box.right);
+const y = (loss: number) => box.top + ((yMax - loss) / (yMax - yMin)) * (H - box.top - box.bottom);
+const path = (key: 'train' | 'val') => evals.map((e, i) => `${i ? 'L' : 'M'}${x(e.step).toFixed(1)} ${y(e[key]).toFixed(1)}`).join(' ');
+const best = evals.reduce((a, b) => (b.val < a.val ? b : a));
+const end = evals.at(-1)!;
+---
+
+<DemoFrame kind="nanogpt-tokens" id="demo-ng-tokens" title="Tokenizer playground" mountWhenReduced>
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/nanogpt-tokens.ts';
+    </script>
+  </Fragment>
+
+  <Fragment slot="intro">
+    <p>
+      Type a sentence to see how each tokenizer splits it, checked against the two real vocabularies. A token that is not in the vocabulary is what the
+      model sees as &lt;UNK&gt;. The old tokenizer is shown as it split the training text; in chat it also lower-cased and lemmatized the prompt, which
+      is not reproduced here.
+    </p>
+  </Fragment>
+
+  <p class="dm-label">Example sentence</p>
+  <p class="ng-example">{DEFAULT_SENTENCE}</p>
+  <div class="ng-panels">
+    {
+      [
+        { title: 'Old tokenizer (v1 and v2)', rule: 'Splits on spaces only. Case and punctuation stay on the word.', result: before },
+        { title: 'New tokenizer (v3)', rule: 'Lower-cases words and makes each punctuation mark its own token.', result: after },
+      ].map((panel) => (
+        <section class="ng-panel">
+          <h4 class="ty-h">{panel.title}</h4>
+          <p class="dm-note">{panel.rule}</p>
+          <ol class="ng-tokens">
+            {panel.result.list.map((t) => (
+              <li class:list={['ng-tok', !t.known && 'ng-tok--unk']}>
+                {t.token}
+                {!t.known && <span class="dm-sr"> (unknown)</span>}
+              </li>
+            ))}
+          </ol>
+          <p class="dm-readout">
+            <span>
+              <b>
+                {panel.result.unknown} of {panel.result.list.length}
+              </b>{' '}
+              tokens unknown
+            </span>
+          </p>
+        </section>
+      ))
+    }
+  </div>
+  <p class="dm-note">A dashed outline marks a token that is not in that vocabulary. With JavaScript on, you can type your own sentence.</p>
+
+  <Fragment slot="after">
+    <p class="dm__source">
+      Data: the vocabularies stored in the v2 and v3 checkpoints ({number(vocab.old.words.length)} and {number(vocab.new.words.length)} entries). They
+      load only when this demo opens.
+    </p>
+  </Fragment>
+</DemoFrame>
+
+<section class="dm" aria-labelledby="ng-loss-title">
+  <header class="dm__head">
+    <h3 class="dm__title" id="ng-loss-title">Loss curves</h3>
+    <p>
+      Training and validation loss for the v2 reference run, from the log kept in the repository. Validation loss is lowest at step {
+        number(best.step)
+      } ({best.val.toFixed(2)}) and then rises while training loss keeps falling: the model starts to overfit.
+    </p>
+  </header>
+  <svg class="dm-chart ng-loss" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ng-loss-desc">
+    <desc id="ng-loss-desc">
+      Line chart of v2 loss against training step. Training loss falls from {evals[0]!.train.toFixed(2)} to {end.train.toFixed(2)} at step {
+        number(end.step)
+      }. Validation loss falls to {best.val.toFixed(2)} at step {number(best.step)} and ends at {end.val.toFixed(2)}.
+    </desc>
+    <g class="dm-axes">
+      {
+        [3, 5, 7, 9].map((tick) => (
+          <>
+            <line x1={box.left} x2={W - box.right} y1={y(tick)} y2={y(tick)} />
+            <text x={box.left - 8} y={y(tick) + 4} text-anchor="end">
+              {tick}
+            </text>
+          </>
+        ))
+      }
+      {
+        [0, 3000, 6000, 9000].map((tick) => (
+          <text x={x(tick)} y={H - 8} text-anchor="middle">
+            {number(tick)}
+          </text>
+        ))
+      }
+    </g>
+    <path class="dm-line dm-line--a" d={path('train')}></path>
+    <path class="dm-line dm-line--b" d={path('val')}></path>
+    {
+      evals.map((e) => (
+        <>
+          <circle class="dm-dot dm-dot--a" cx={x(e.step)} cy={y(e.train)} r="4" data-tip={`${e.train.toFixed(4)}|training loss at step ${number(e.step)}`} />
+          <circle class="dm-dot dm-dot--b" cx={x(e.step)} cy={y(e.val)} r="4" data-tip={`${e.val.toFixed(4)}|validation loss at step ${number(e.step)}`} />
+        </>
+      ))
+    }
+    <text class="dm-direct" x={x(end.step) + 10} y={y(end.val) + 4}>val {end.val.toFixed(2)}</text>
+    <text class="dm-direct" x={x(end.step) + 10} y={y(end.train) + 4}>train {end.train.toFixed(2)}</text>
+    <text class="dm-direct" x={x(best.step)} y={y(best.val) - 12} text-anchor="middle">best val {best.val.toFixed(2)}</text>
+  </svg>
+  <p class="dm-readout">
+    <span class="dm-key">training loss</span>
+    <span class="dm-key dm-key--b">validation loss</span>
+    <span>x: training step</span>
+  </p>
+  <details class="dm-details">
+    <summary>The ten evaluations as a table</summary>
+    <div class="dm-scroll">
+      <table class="dm-table">
+        <caption>v2 reference run: loss at each evaluation</caption>
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col" class="num">Training loss</th>
+            <th scope="col" class="num">Validation loss</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            evals.map((e) => (
+              <tr>
+                <td>{number(e.step)}</td>
+                <td class="num">{e.train.toFixed(4)}</td>
+                <td class="num">{e.val.toFixed(4)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <p class="dm-note">
+    <strong>TODO:</strong> the v3 loss curve. The v3 training log was not kept; the README records only that validation loss bottomed out at step 1,500
+    (4.22) while training loss fell from 3.34 to 2.52 by step 3,000.
+  </p>
+  <p class="dm__source">Data: {training.v2.from}.</p>
+</section>
+
+<DemoFrame kind="nanogpt-samples" id="demo-ng-samples" title="Sample browser" mountWhenReduced>
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/nanogpt-samples.ts';
+    </script>
+  </Fragment>
+
+  <Fragment slot="intro">
+    <p>
+      Replies sampled ahead of time from the real v3 model, for {samples.prompts.length} opening lines, three temperatures and three seeds: {
+        samples.total
+      } in all, shown exactly as the model produced them. Lower temperature is safer and higher is more varied. A sample that repeats{' '}
+      {model.bloom.ngram} or more consecutive words from the training transcripts is left out; that rule removed {samples.excluded} of the {
+        samples.total
+      }. Nothing was picked by hand.
+    </p>
+  </Fragment>
+
+  <div class="ng-chat">
+    <p class="ng-badge">Unedited model output</p>
+    <p class="ng-line">
+      <b>{name(samples.prompts[0]!.you)}:</b>
+      {samples.prompts[0]!.message}
+    </p>
+    <p class="ng-line ng-line--model">
+      <b>{name(samples.prompts[0]!.character)}:</b>
+      {first.text}
+    </p>
+  </div>
+  <p class="dm-note">Temperature {first.temperature}, seed {first.seed}. Every sample is in the table below.</p>
+
+  <Fragment slot="after">
+    <details class="dm-details">
+      <summary>All {samples.total} samples as a table</summary>
+      <div class="dm-scroll">
+        <table class="dm-table ng-all">
+          <caption>Unedited replies from the v3 model</caption>
+          <thead>
+            <tr>
+              <th scope="col">Opening line</th>
+              <th scope="col" class="num">Temperature</th>
+              <th scope="col" class="num">Seed</th>
+              <th scope="col">Reply</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              samples.samples.map((s) => {
+                const p = samples.prompts[s.prompt]!;
+                return (
+                  <tr>
+                    <td>
+                      {name(p.you)} to {name(p.character)}: {p.message}
+                    </td>
+                    <td class="num">{s.temperature}</td>
+                    <td class="num">{s.seed}</td>
+                    <td>{s.excluded ? 'Left out: repeats 8 or more consecutive words from the transcripts' : s.text || '(empty reply)'}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="dm__source">
+      Data: best_model_v3.pt, sampled on CPU with the README's defaults (top-k {samples.sampling.topK}, top-p {samples.sampling.topP}, repetition
+      penalty {samples.sampling.repetitionPenalty}, at most {samples.sampling.maxTokens} tokens). The opening lines are mine, not the model's.
+    </p>
+  </Fragment>
+</DemoFrame>
+
+<DemoFrame kind="nanogpt-live" id="demo-ng-live" title="Try it in your browser" mountWhenReduced>
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/nanogpt-live.ts';
+    </script>
+  </Fragment>
+
+  <Fragment slot="intro">
+    <p data-model-mb={megabytes}>
+      The v3 model itself, running on your device. Its weights are stored at 8 bits each, which makes the download {megabytes} MB; it starts only when
+      you press the button. Replies are single-turn, sampled with the same settings as above, and are not reliably coherent. The sample
+      browser's rule applies here too: a filter stops the model from repeating {model.bloom.ngram} or more consecutive words from the training
+      transcripts.
+    </p>
+  </Fragment>
+
+  <p class="dm-note">This part needs JavaScript. The sample browser above shows replies from the same model without it.</p>
+
+  <Fragment slot="after">
+    <p class="dm__source">
+      Data: an 8-bit copy of best_model_v3.pt (one scale per weight row) and a hashed index of the transcripts' {model.bloom.ngram}-word runs, which
+      holds no readable text. Nothing you type leaves the page.
+    </p>
+  </Fragment>
+</DemoFrame>
+
+<div class="chart-tip" data-chart-tip hidden></div>

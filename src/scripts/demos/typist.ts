@@ -108,7 +108,7 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
       trio('Other measures, wpm', [
         [a.wpm.raw, 'raw, by the clock'],
         [a.wpm.active, 'with pauses removed'],
-        [a.wpm.peak, 'fastest quarter'],
+        [a.wpm.peak, 'sprint: a quarter of presses came at least this fast'],
       ]),
       stat('Hand alternation', a.alternation === null ? '–' : pct(a.alternation, 0), 'letter pairs that switch hands'),
       stat('Median interval', ms(a.ikiMedianMs), `${fmt(a.presses)} key presses, held ${fmt(a.holdMedianMs)} ms`),

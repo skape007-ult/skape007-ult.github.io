@@ -20,10 +20,18 @@ const full = 'https://skape007-ult.github.io/grokking-visualiser/';
     </script>
   </Fragment>
 
-  <p slot="intro">
-    Train and test accuracy for (a + b) mod {data.baseline.p} on {data.baseline.trainFrac * 100}% of the data. Drag the slider, or use the arrow
-    keys, to move through the {number(data.baseline.totalSteps)} training steps; switch weight decay off to see the comparison run.
-  </p>
+  <Fragment slot="intro">
+    <p>
+      Train and test accuracy for (a + b) mod {data.baseline.p} on {data.baseline.trainFrac * 100}% of the pairs. Press Play, drag the slider or use
+      the arrow keys to move through the {number(data.baseline.totalSteps)} training steps. Under the chart, the {data.baseline.p} number embeddings are
+      drawn at the same step for both runs, side by side: weight decay 1.0, where they organise into rings as the model generalises, and weight decay 0,
+      where they stay a diffuse cloud.
+    </p>
+    <p>
+      Two cautions about the embedding view. The rings are not ordered by number value: neighbours on a ring are not neighbouring numbers. And it is a
+      lossy picture: the top two PCA components hold only 8–27% of the embedding variance.
+    </p>
+  </Fragment>
 
   <div class="dm__plate">
     <Picture
@@ -68,6 +76,9 @@ const full = 'https://skape007-ult.github.io/grokking-visualiser/';
         Open full interactive visualiser <span class="btn__glyph" aria-hidden="true">↗</span>
       </a>
     </div>
-    <p class="dm__source">Data: site/data/runs/baseline.json and no_decay.json in the grokking-visualiser repository.</p>
+    <p class="dm__source">
+      Data: site/data/runs/baseline.json and no_decay.json in the grokking-visualiser repository. The embedding snapshots are seed 0 of each run, in
+      that run's fixed PCA basis (fitted on its final snapshot), and load only when this demo opens.
+    </p>
   </Fragment>
 </DemoFrame>

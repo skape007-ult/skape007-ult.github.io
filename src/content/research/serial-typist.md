@@ -44,7 +44,7 @@ I chose not to use an LLM for the feedback, to avoid depending on an API and to 
 
 - **v1, Z-velocity.** The first idea was to pick the finger with the highest downward velocity at the moment of the key press. It failed: MediaPipe's depth values belong to the hand more than to a single finger, so the results were very noisy, and from a top-down camera at about 50 frames per second a change in depth is hard to catch at all.
 - **v2, position.** Left hand to the left half of the keyboard, right hand to the right, then the fingertip closest to the learned location of the key. This reached 84.8% per key press and 97% for the hand, measured against presses I labelled by hand. The mistakes were mostly between adjacent fingers, or where many fingers crowd a small area of the keyboard.
-- **v2.1, motion.** Track motion over a 7-frame window around the press and flag the fastest finger: 58%. For fast home-row typing the hypothesis is backwards. The finger that presses the key moves the least, because it is already the closest.
+- **v2.1, motion.** Track motion over a 7-frame window around the press and flag the fastest finger: 58% (as measured at the time; not reproducible from current session files). For fast home-row typing the hypothesis is backwards. The finger that presses the key moves the least, because it is already the closest.
 - **v2.2, wrist-relative coordinates.** The wrist should be a stable anatomical reference and so reduce sensitivity to hand drift: 80.3%. In practice the wrist landmarks jitter more than expected.
 
 One finding along the way: backspace was being assigned wrongly, because I press it with my right ring finger and not the right pinky that touch typing prescribes. The fusion was fixed to model what I actually do, and the feedback layer points the habit out as non-optimal.
@@ -60,6 +60,6 @@ The ceiling has a simple cause. The rig resolves about 27 pixels per centimetre.
 ## Limitations
 
 - The 84.8% is per key press on a labelled set of 66 presses. A larger labelled set could move it and its confidence interval; that has not been tested yet.
-- The rig is sensitive to framing. The fusion's affine residual is 5.6% on the labelled session and 12.7% to 15.1% on others, when only one hand is in frame or the phone has moved slightly.
+- The rig is sensitive to framing. The fusion stretches and shifts a standard keyboard layout until it lines up with where the fingertips land. On the labelled session the keys end up, on average, 5.6% of the keyboard's width away from where that map puts them; on other sessions, when only one hand is in frame or the phone has moved slightly, the miss is 12.7% to 15.1%.
 - It is macOS-specific (launchd and the Accessibility permission) and single-user: the fusion learns where one person's fingertips land for each key.
 - The daemon logs every keystroke during an active session, in any application. Sessions start only on an explicit `typist begin`.

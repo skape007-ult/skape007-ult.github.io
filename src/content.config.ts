@@ -50,7 +50,7 @@ const site = defineCollection({
     now: z.array(z.object({ label: z.string(), text: z.string(), status: status.optional() })),
     education: z.array(timelineItem),
     experience: z.array(timelineItem),
-    community: z.array(z.object({ name: z.string(), text: z.string() })),
+    community: z.array(z.object({ name: z.string(), text: z.string() })).default([]),
     skills: z.object({ tools: z.string(), methods: z.string() }),
     fiction: z.string(),
     builds: z.array(
@@ -137,7 +137,7 @@ const research = defineCollection({
     /** Where the case study lives: Research (/research/<id>/) or Builds (/builds/<id>/). */
     section: z.enum(['research', 'builds']).default('research'),
     /** Inline interactive demos shown on the case study, in this order. */
-    demos: z.array(z.enum(['grokking', 'superposition', 'probe', 'typist'])).default([]),
+    demos: z.array(z.enum(['grokking', 'superposition', 'probe', 'typist', 'nanogpt'])).default([]),
     /** Click-to-load interactive demo (never loads on its own). */
     demo: z
       .object({

@@ -13,7 +13,7 @@ description: "Sahil Paliwal is a first-year Computer Science student at the Univ
 
 bio:
   short: "First-year CS student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
-  long: "I'm a first-year Computer Science student at the University of Toronto, from Mumbai and based in Toronto. I do independent research in mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts. My current project, causal-probe, asks whether small open models that answer Corr2Cause and CLadder questions wrongly still encode the correct answer, with every claim tested against text-only baselines; a pre-registered LoRA fine-tuning follow-up is in progress. I have also studied grokking on modular addition, reproduced Toy Models of Superposition, and trained a 3.25M-parameter transformer from scratch to write formal natural-deduction proofs judged only by an independent verifier. Earlier I was an AI Software Engineering Intern at Techon Dater Systems in Mumbai and a Fellow and Team Lead at The Knowledge Society. I take part in the Toronto AI Safety Initiative's technical paper reading group."
+  long: "I'm a first-year Computer Science student at the University of Toronto, from Mumbai and based in Toronto. I do independent research in mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts. My current project, causal-probe, asks whether small open models that answer Corr2Cause and CLadder questions wrongly still encode the correct answer, with every claim tested against text-only baselines; a pre-registered LoRA fine-tuning follow-up is in progress. I have also studied grokking on modular addition, reproduced Toy Models of Superposition, and trained a 3.25M-parameter transformer from scratch to write formal natural-deduction proofs judged only by an independent verifier. Earlier I was an AI Software Engineering Intern at Techon Dater Systems in Mumbai and a Fellow and Team Lead at The Knowledge Society."
 
 links:
   email: sahil.paliwal@mail.utoronto.ca
@@ -69,25 +69,16 @@ experience:
     details:
       - "Led a team redesigning datacenter infrastructure for energy and water efficiency; top 10 of 200 teams as judged by Microsoft."
 
-community:
-  - name: "Toronto AI Safety Initiative (TAISI)"
-    text: "technical paper reading group"
-
 skills:
   tools: "Python, PyTorch, Hugging Face Transformers, PEFT/LoRA, scikit-learn, NumPy"
   methods: "linear probing, activation patching, steering with matched controls, pre-registration, bootstrap confidence intervals, multiple-testing correction"
 
 fiction: "I also write fiction (short stories)."
 
-# Builds: one line each. Add `url:` to an item to link it (for example a public repository).
+# Builds: one line each. Only list code that has a public repository on github.com/skape007-ult.
+# `study:` links the row to a case study in src/content/research/ with `section: builds`;
+# `url:` links it straight to the repository instead.
 builds:
-  - title: Chess960 engine
-    text: 'Alpha-beta search over python-chess bitboards with hand-tuned piece-square tables and a "gambit bonus" that rewards sacrificial, king-attacking play.'
-  - title: J.A.R.V.I.S.
-    text: "Voice assistant with local speech-to-text and text-to-speech, cloud LLM offloading for latency, and retrieval-based memory."
-  - title: Manim maths visualiser
-    # TODO: add the number of students, e.g. "..., used as a learning aid by N students."
-    text: "Animations of Newton-Raphson and Further Maths concepts with SymPy differentiation, used as a learning aid."
   - title: Serial Typist
     text: "Camera hand tracking plus keystroke telemetry assigns keypresses to fingers."
     study: serial-typist
@@ -95,7 +86,8 @@ builds:
       value: "84.8%"
       label: "per-event finger assignment (97% hand-level)"
   - title: nanoGPT experiments
-    text: "A rebuilt tokenizer cut unknown tokens from 12.7% to 3.2%."
+    text: "Word-level nanoGPT trained on The Office (US) dialogue. A rebuilt tokenizer cut unknown tokens from 12.7% to 3.2%."
+    study: nanogpt
     readout:
       value: "12.7% → 3.2%"
       label: "unknown tokens"
@@ -125,8 +117,10 @@ honours:
     detail: "1560/1600"
   - title: "Cambridge A Levels"
     detail: "Mathematics A*, Computer Science A*, Further Mathematics A"
-  - title: "Global top-10 research finalist, Valfee (MIT-backed)"
-    detail: "Endangered-language revitalisation research presented to MIT judges"
+  - title: "Cambridge AS Level"
+    detail: "School topper"
+  - title: "Valfee Research Fellow, top-10 global finalist"
+    detail: "Research on revitalising endangered languages; presented to MIT judges"
   - title: "TKS Fellow & Team Lead"
     detail: "Top 10 of 200 teams judged by Microsoft"
   - title: "Regional Mathematics Olympiad"
@@ -135,17 +129,16 @@ honours:
     detail: "School captain"
 
 beyond:
-  - title: "Head Boy"
-    text: "Representing 2,000+ students"
+  - title: "Head Boy (Grade 9), JBCN International School"
+    text: "Initiated the interschool InspirUs event and launched a school-wide peer-teaching programme."
   - title: "Model UN"
-    text: "13 conferences, 6 Best Delegate awards"
+    text: "13 conferences: 6 Best Delegate, 7 High Commendation"
   - title: "World Scholar's Cup"
-    text: "Global round at Yale, top 10 of 500 in debate"
+    text: "Invited to the Global Round (Yale). Regional debate champion; led my team to 3rd overall regionally; top 10 of 500 in panel debate."
   - title: "Volunteer maths tutor, U&I Trust"
-    text: "20+ students, averages from ~50% to ~80%"
+    text: "20+ students, class averages from ~50% to ~80%"
 
 todos:
   - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
-  - "Builds: add repository links if public (Chess960 engine, J.A.R.V.I.S., Manim maths visualiser, nanoGPT experiments)"
-  - "Builds: add the number of students who used the Manim maths visualiser as a learning aid"
-  - "Tests: in Playwright's Firefox build the page crashes inside axe when a demo is live (tests/demos.spec.ts). The scan is skipped there under normal motion and sometimes needs a retry under reduced motion; it passes in Chromium and WebKit. Retry after the next Playwright update"
+  - "causal-probe explorer: the Corr2Cause dataset card on Hugging Face states no licence; add the licence once the authors publish one"
+  - "Tests: in Playwright's Firefox build the page crashes inside axe when a demo is live (tests/demos.spec.ts). The scan with live demos is skipped there, under normal and reduced motion; it passes in Chromium and WebKit, and the static pages scan cleanly in Firefox. Retry after the next Playwright update"

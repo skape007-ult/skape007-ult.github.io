@@ -1,12 +1,12 @@
 ---
 import Keycap from './Keycap.astro';
-import { getBuildStudies, getProjects, getSite, getStories, studyPath } from '../lib/site';
+import { getBuildStudies, getProjects, getSite, getStories, reportAvailable, studyPath } from '../lib/site';
 
 const site = await getSite();
 const projects = await getProjects();
 const builds = await getBuildStudies();
 const stories = await getStories();
-const report = site.writing.reports[0];
+const report = site.writing.reports.find(reportAvailable);
 const talk = site.talks[0];
 
 interface Command {
@@ -22,7 +22,7 @@ interface Command {
 const commands: Command[] = [
   { label: 'Home', group: 'Section', href: '/', keywords: 'top start' },
   { label: 'Research', group: 'Section', href: '/#research', keywords: 'projects studies' },
-  { label: 'Builds', group: 'Section', href: '/#builds', keywords: 'projects other work engineering chess jarvis manim' },
+  { label: 'Builds', group: 'Section', href: '/#builds', keywords: 'projects other work engineering typist nanogpt tokenizer' },
   { label: 'Writing', group: 'Section', href: '/#writing', keywords: 'posts blog report ipq' },
   { label: 'Talks', group: 'Section', href: '/#talks', keywords: 'speaking talk' },
   { label: 'Honours', group: 'Section', href: '/#honours', keywords: 'awards achievements' },

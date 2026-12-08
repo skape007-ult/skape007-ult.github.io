@@ -2,8 +2,11 @@
 import { existsSync } from 'node:fs';
 import { Picture } from 'astro:assets';
 import DemoFrame from './DemoFrame.astro';
+import DemoModule from './DemoModule.astro';
 import diagnostics from '../../assets/figures/typist-session-diagnostics.png';
 import report from '../../data/typist-report.json';
+import session from '../../data/typist-session.json';
+import { typedSnapshots, type KeyEvent } from '../../scripts/demos/typist-text';
 
 const hasVideo = existsSync('public/typist-demo.mp4');
 const videoLabel = 'Top-down video of two hands typing on a laptop keyboard with tracked hand landmarks drawn over them';
@@ -16,6 +19,7 @@ const categories = [
 ];
 const slowest = Math.max(...categories.map((c) => c.median));
 const busiest = Math.max(...report.fingerWorkload.map((f) => f.count));
+const finalText = typedSnapshots(session.events as KeyEvent[]).text.at(-1) ?? '';
 const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
@@ -23,26 +27,43 @@ const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en
   <header class="dm__head">
     <h3 class="dm__title" id="demo-typist-video-title">The rig, recorded</h3>
     <p>
-      The session behind the numbers on this page: a phone above the keyboard, with the hand landmarks the pipeline tracks drawn over the video. Recorded{' '}
+      The session behind the numbers on this page: a phone above the keyboard, with the hand landmarks the pipeline tracks drawn over the video. Beside it,
+      the text appears key by key at the recorded times, and Backspace takes characters away again. Recorded{' '}
       {recorded}, {timing.total_presses} key presses.
     </p>
   </header>
-  {
-    hasVideo ? (
-      <>
-        <video class="ty-video" data-lazy-video muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
-          <source data-src="/typist-demo.mp4" type="video/mp4" />
-        </video>
-        <noscript>
-          <video class="ty-video" muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
-            <source src="/typist-demo.mp4" type="video/mp4" />
+  <div class="ty-replay" data-demo-kind="replay" data-demo-state="static" data-demo-reduced="mount">
+    {
+      hasVideo ? (
+        <div class="ty-replay__video">
+          <video class="ty-video" data-lazy-video="manual" data-replay-video muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
+            <source data-src="/typist-demo.mp4" type="video/mp4" />
           </video>
-        </noscript>
-      </>
-    ) : (
-      <p class="ty-empty">Video to be added.</p>
-    )
-  }
+          <noscript>
+            <video class="ty-video" muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
+              <source src="/typist-demo.mp4" type="video/mp4" />
+            </video>
+          </noscript>
+        </div>
+      ) : (
+        <p class="ty-empty">Video to be added.</p>
+      )
+    }
+    <div class="ty-typed">
+      <h4 class="ty-h" id="ty-typed-title">What was typed</h4>
+      <div class="ty-typed__stage" data-demo-stage hidden></div>
+      <DemoModule>
+        <script>
+          import '../../scripts/demos/typist-replay.ts';
+        </script>
+      </DemoModule>
+      <div class="ty-typed__fallback" data-demo-fallback>
+        <p class="ty-typed__text">{finalText}</p>
+        <p class="dm-note">The text as it stood when the session ended, rebuilt from the key log.</p>
+      </div>
+    </div>
+  </div>
+  <p class="dm__source">Data: keystrokes.csv and frame_timestamps.csv for session {report.source.session}. Nothing is retimed or edited.</p>
 </section>
 
 <section class="dm" aria-labelledby="demo-typist-session-title">
@@ -57,7 +78,7 @@ const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en
       <ul class="ty-trio">
         <li><b>{timing.wpm.raw}</b>raw, by the clock</li>
         <li><b>{timing.wpm.active}</b>with pauses removed</li>
-        <li><b>{timing.wpm.peak}</b>fastest quarter</li>
+        <li><b>{timing.wpm.peak}</b>sprint: a quarter of presses came at least this fast</li>
       </ul>
     </div>
     <div class="ty-stat"><span class="dm-label">Median interval</span><b>{timing.iki_median_ms} ms</b><small>between key presses</small></div>
@@ -78,7 +99,11 @@ const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en
           ))
         }
       </ul>
-      <p class="dm-note">Median time between the two presses. Pairs typed by the same finger are the slowest.</p>
+      <p class="dm-note">
+        Median time between the two presses. Pairs typed by the same finger are the slowest. The counts add up to {report.bigrams.total_occurrences},
+        not {timing.total_presses - 1}, because a pair is one letter press followed by the next letter press: {timing.total_letter_presses} of the
+        session's {timing.total_presses} key presses are letters, and any other key (Space, punctuation, Backspace) is skipped.
+      </p>
     </div>
     <div>
       <h4 class="ty-h">Finger workload</h4>

@@ -1,5 +1,5 @@
 ---
-import { getSite, getStories, wordCount } from '../lib/site';
+import { getSite, getStories, reportAvailable, wordCount } from '../lib/site';
 
 interface Props {
   /** Heading level for entry titles. */
@@ -19,16 +19,22 @@ const stories = await getStories();
           {report.kind} · {report.meta}
         </p>
         <Heading class="entry__title">
-          <a class="link" href={report.url} type="application/pdf">
-            {report.title}
-          </a>
+          {reportAvailable(report) ? (
+            <a class="link" href={report.url} type="application/pdf">
+              {report.title}
+            </a>
+          ) : (
+            report.title
+          )}
         </Heading>
         <p class="entry__text">{report.text}</p>
-        <p class="entry__links">
-          <a class="entry__cta" href={report.url} type="application/pdf">
-            Read the report <span>PDF ↗</span>
-          </a>
-        </p>
+        {reportAvailable(report) && (
+          <p class="entry__links">
+            <a class="entry__cta" href={report.url} type="application/pdf">
+              Read the report <span>PDF ↗</span>
+            </a>
+          </p>
+        )}
       </li>
     ))
   }
