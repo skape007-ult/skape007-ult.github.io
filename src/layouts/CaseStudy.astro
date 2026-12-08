@@ -4,7 +4,11 @@ import { Picture } from 'astro:assets';
 import Base from './Base.astro';
 import Readout from '../components/Readout.astro';
 import StatusChip from '../components/StatusChip.astro';
-import { getProjects, getSite, type Project } from '../lib/site';
+import GrokkingDemo from '../components/demos/GrokkingDemo.astro';
+import ProbeDemos from '../components/demos/ProbeDemos.astro';
+import SuperpositionDemo from '../components/demos/SuperpositionDemo.astro';
+import TypistDemo from '../components/demos/TypistDemo.astro';
+import { getBuildStudies, getProjects, getSite, studyPath, type Project } from '../lib/site';
 
 interface Props {
   project: Project;
@@ -13,7 +17,8 @@ interface Props {
 const { project } = Astro.props;
 const { data, id } = project;
 const site = await getSite();
-const projects = await getProjects();
+const build = data.section === 'builds';
+const projects = build ? await getBuildStudies() : await getProjects();
 const index = projects.findIndex((p) => p.id === id);
 const prev = index > 0 ? projects[index - 1] : undefined;
 const next = index < projects.length - 1 ? projects[index + 1] : undefined;
@@ -32,8 +37,8 @@ const title = planned ? `Planned: ${data.title}` : data.title;
 
 <Base title={`${title} · ${site.name}`} description={data.summary} og={id} ogType="article">
   <div class="progress" aria-hidden="true"></div>
-  <article class="container page cs" data-case-study data-prev={prev ? `/research/${prev.id}/` : undefined} data-next={next ? `/research/${next.id}/` : undefined}>
-    <a class="back" href="/#research"><span aria-hidden="true">←</span> Research</a>
+  <article class="container page cs" data-case-study data-prev={prev ? studyPath(prev) : undefined} data-next={next ? studyPath(next) : undefined}>
+    <a class="back" href={build ? '/#builds' : '/#research'}><span aria-hidden="true">←</span> {build ? 'Builds' : 'Research'}</a>
 
     <div class="cs__meta">
       <StatusChip status={data.status} vt={`rs-chip-${id}`} />
@@ -92,6 +97,20 @@ const title = planned ? `Planned: ${data.title}` : data.title;
                 </a>
               )}
             </div>
+          </>
+        )
+      }
+
+      {
+        data.demos.length > 0 && (
+          <>
+            <h2 id="demo">Interactive demo</h2>
+            {data.demos.map((demo) => {
+              if (demo === 'grokking') return <GrokkingDemo />;
+              if (demo === 'superposition') return <SuperpositionDemo />;
+              if (demo === 'probe') return <ProbeDemos />;
+              return <TypistDemo />;
+            })}
           </>
         )
       }
@@ -173,10 +192,10 @@ const title = planned ? `Planned: ${data.title}` : data.title;
       </ul>
     </div>
 
-    <nav class="pager" aria-label="More research">
+    <nav class="pager" aria-label={build ? 'More builds' : 'More research'}>
       {
         prev && (
-          <a href={`/research/${prev.id}/`} data-dir="prev">
+          <a href={studyPath(prev)} data-dir="prev">
             <small>
               <kbd class="keycap">K</kbd> Previous
             </small>
@@ -186,7 +205,7 @@ const title = planned ? `Planned: ${data.title}` : data.title;
       }
       {
         next && (
-          <a href={`/research/${next.id}/`} data-dir="next">
+          <a href={studyPath(next)} data-dir="next">
             <small>
               Next <kbd class="keycap">J</kbd>
             </small>

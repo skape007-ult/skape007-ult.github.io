@@ -71,7 +71,11 @@ const jsonLd = {
             site.builds.map((b) => (
               <li class="row">
                 <h3 class="row__title">
-                  {b.url ? (
+                  {b.study ? (
+                    <a class="link" href={`/builds/${b.study}/`}>
+                      {b.title}
+                    </a>
+                  ) : b.url ? (
                     <a class="link" href={b.url} rel="noopener">
                       {b.title}
                     </a>

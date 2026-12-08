@@ -1,0 +1,207 @@
+---
+import DemoFrame from './DemoFrame.astro';
+import explorer from '../../data/probe-explorer.json';
+import steering from '../../data/probe-steering.json';
+import verdict from '../../data/probe-verdict.json';
+
+const number = (value: number) => value.toLocaleString('en-GB');
+const first = explorer.sample.items[0];
+const label = (value: number) => (value === 1 ? 'valid' : 'not valid');
+
+// Probe accuracy against the strongest text-only baseline: the eight model x benchmark cells.
+const groups = ['Corr2Cause pool', 'CLadder'].map((dataset) => ({ dataset, rows: verdict.rows.filter((row) => row.dataset === dataset) }));
+const others = verdict.rows.filter((row) => row.dataset === 'Corr2Cause debiased pool');
+const LO = 0.5;
+const HI = 1;
+const at = (value: number) => `${(((value - LO) / (HI - LO)) * 100).toFixed(2)}%`;
+const span = (from: number, to: number) => `left:${at(from)};width:${(((to - from) / (HI - LO)) * 100).toFixed(2)}%`;
+const ticks = [0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const three = (value: number) => value.toFixed(3);
+const signed = (value: number) => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(3)}`;
+
+// Steering: rank of each gold direction among itself and its 20 matched controls.
+const MODEL: Record<string, string> = { 'qwen0.5b': 'Qwen2.5-0.5B', 'qwen1.5b': 'Qwen2.5-1.5B', gemma2b: 'Gemma-2-2B', qwen3b: 'Qwen2.5-3B' };
+const POOL: Record<string, string> = { c2c_probe: 'Corr2Cause pool', c2c_debiased: 'Corr2Cause debiased pool' };
+const DIRECTION: Record<string, string> = { gold_probe: 'probe direction', gold_diffmeans: 'difference of means' };
+const describe = (arm: (typeof steering.arms)[number]) => `${MODEL[arm.model] ?? arm.model}, ${POOL[arm.pool] ?? arm.pool}, ${arm.token} token, ${DIRECTION[arm.direction] ?? arm.direction}`;
+const ranks = Array.from({ length: 21 }, (_, i) => ({ rank: i + 1, arms: steering.arms.filter((arm) => arm.rank === i + 1) }));
+const s = steering.summary;
+---
+
+<DemoFrame kind="explorer" id="demo-explorer" title="Shortcut explorer" loadLabel="Load the interactive explorer">
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/explorer.ts';
+    </script>
+  </Fragment>
+
+  <p slot="intro">
+    Real items from the official Corr2Cause test split. The classifier here sees only the hypothesis sentence: it looks up how often that exact sentence was
+    valid in the training split. Hide the premise and step through; the prediction usually still matches the label.
+  </p>
+
+  <div class="ex-static">
+    <p class="dm-label ex-count">Item 1 of {explorer.sample.n} · test item {first.index + 1} of {number(explorer.test.n)}</p>
+    <div class="ex-block"><span class="dm-label">Premise</span><p class="ex-text">{first.premise}</p></div>
+    <div class="ex-block"><span class="dm-label">Hypothesis</span><p class="ex-text">{first.hypothesis}</p></div>
+    <dl class:list={['ex-result', first.label !== first.prediction && 'ex-result--miss']}>
+      <dt>Share of training items with this exact hypothesis that are valid</dt>
+      <dd><b>{first.pTrain.toFixed(2)}</b></dd>
+      <dt>Hypothesis-only prediction</dt>
+      <dd><b>{label(first.prediction)}</b></dd>
+      <dt>Gold label</dt>
+      <dd><b>{label(first.label)}</b></dd>
+      <dt>Outcome</dt>
+      <dd><b>{first.label === first.prediction ? '✓ match' : '× miss'}</b></dd>
+    </dl>
+  </div>
+
+  <Fragment slot="after">
+    <p class="ex-tally">
+      The {explorer.sample.n} items shown are every {explorer.sample.stride}st item of the test split, not a selection: the prediction matches the label on{' '}
+      <b>{explorer.sample.correct} of {explorer.sample.n}</b>. On all {number(explorer.test.n)} test items it matches on{' '}
+      <b>{number(explorer.test.correct)} ({(explorer.test.accuracy * 100).toFixed(1)}%)</b>, with AUROC{' '}
+      <b>{explorer.test.auroc.est.toFixed(3)}</b> [{explorer.test.auroc.lo.toFixed(3)}, {explorer.test.auroc.hi.toFixed(3)}]. Only{' '}
+      {(explorer.test.fracValid * 100).toFixed(1)}% of test items are valid, so always answering "not valid" already scores{' '}
+      {(100 - explorer.test.fracValid * 100).toFixed(1)}%; AUROC is the fairer measure.
+    </p>
+    <p class="dm__source">
+      Data: Corr2Cause (Jin et al., 2024), official test split. Predictions recomputed with the repository's definition and checked against
+      results/benchmark_baselines.json.
+    </p>
+  </Fragment>
+</DemoFrame>
+
+<section class="dm" aria-labelledby="demo-verdict-title">
+  <header class="dm__head">
+    <h3 class="dm__title" id="demo-verdict-title">Probe against the strongest text-only baseline</h3>
+    <p>
+      Accuracy with 95% intervals for the eight model × benchmark cells. In every cell the probe on the model's activations is below a classifier that
+      reads only the text; the gap is probe minus baseline.
+    </p>
+  </header>
+  <ul class="sp-legend db__legend">
+    <li><span class="db__key db__key--a"></span>Probe on activations</li>
+    <li><span class="db__key db__key--b"></span>Strongest text-only baseline</li>
+  </ul>
+  <div class="db" role="group" aria-label="Probe accuracy and text-only baseline accuracy by model and benchmark">
+    <div class="db__row db__row--axis" aria-hidden="true">
+      <span></span>
+      <span class="db__track">{ticks.map((tick) => <i class="db__tick" style={`left:${at(tick)}`}>{tick.toFixed(1)}</i>)}</span>
+      <span class="db__val">gap</span>
+    </div>
+    {
+      groups.map((group) => (
+        <>
+          <p class="db__group">{group.dataset}</p>
+          {group.rows.map((row) => (
+            <div class="db__row">
+              <span class="db__name">{row.model}</span>
+              <span class="db__track" aria-hidden="true">
+                {ticks.map((tick) => <i class="db__grid" style={`left:${at(tick)}`} />)}
+                <i class="db__link" style={span(row.probe[0], row.baseline[0])} />
+                <i class="db__ci db__ci--a" style={span(row.probe[1], row.probe[2])} />
+                <i class="db__ci db__ci--b" style={span(row.baseline[1], row.baseline[2])} />
+                <i class="db__dot db__dot--a" style={`left:${at(row.probe[0])}`} />
+                <i class="db__dot db__dot--b" style={`left:${at(row.baseline[0])}`} />
+              </span>
+              <span class="db__val">
+                <span class="sr-only">
+                  probe {three(row.probe[0])}, baseline {three(row.baseline[0])}, difference{' '}
+                </span>
+                {signed(row.gap[0])}
+              </span>
+            </div>
+          ))}
+        </>
+      ))
+    }
+  </div>
+  <details class="dm-details">
+    <summary>Table of all {verdict.rows.length} rows, including the debiased pool</summary>
+    <div class="dm-scroll">
+      <table class="dm-table">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Dataset</th>
+            <th scope="col" class="num">Probe accuracy</th>
+            <th scope="col" class="num">Text baseline</th>
+            <th scope="col" class="num">Difference</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            [...groups.flatMap((group) => group.rows), ...others].map((row) => (
+              <tr>
+                <td>{row.model}</td>
+                <td>{row.dataset}{row.footnote && ' †'}</td>
+                <td class="num">{three(row.probe[0])} [{three(row.probe[1])}, {three(row.probe[2])}]</td>
+                <td class="num">{three(row.baseline[0])} [{three(row.baseline[1])}, {three(row.baseline[2])}]</td>
+                <td class="num">{signed(row.gap[0])}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p>† Computed on a different draw of the 3,000-item CLadder sample; 2,271 items are shared with the other models' draw.</p>
+  </details>
+  <p class="dm__source">Data: report/tables/audited_verdict.md in the causal-probe repository.</p>
+</section>
+
+<section class="dm" aria-labelledby="demo-steering-title">
+  <header class="dm__head">
+    <h3 class="dm__title" id="demo-steering-title">Steering: where the correct-answer direction ranks</h3>
+    <p>
+      Each dot is one of {s.n_comparisons} comparisons: the steering effect of a correct-answer direction, ranked among itself and its 20 matched control
+      directions. Rank 1 means it beat all 20. That happens in {s.n_rank_1_in_absolute_slope} comparisons, where chance gives{' '}
+      {s.expected_rank_1_by_chance.toFixed(2)}, and none survives a correction for multiple comparisons.
+    </p>
+  </header>
+  <div class="rk" role="img" aria-label={`Histogram of ranks from 1 to 21 for ${s.n_comparisons} steering comparisons; ${s.n_rank_1_in_absolute_slope} are at rank 1.`}>
+    {
+      ranks.map((column) => (
+        <div class:list={['rk__col', column.rank === 1 && 'rk__col--first']}>
+          <div class="rk__stack">
+            {column.arms.map((arm) => <i class="rk__dot" data-tip={`Rank ${arm.rank} of 21|${describe(arm)}`} />)}
+          </div>
+          <span class="rk__n">{column.rank}</span>
+        </div>
+      ))
+    }
+  </div>
+  <p class="dm-label rk__axis">Rank of the correct-answer direction by size of steering effect (1 = larger than all 20 controls)</p>
+  <details class="dm-details">
+    <summary>Table of all {s.n_comparisons} comparisons</summary>
+    <div class="dm-scroll">
+      <table class="dm-table">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Item pool</th>
+            <th scope="col">Token</th>
+            <th scope="col">Direction</th>
+            <th scope="col" class="num">Rank of 21</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            [...steering.arms].sort((a, b) => a.rank - b.rank).map((arm) => (
+              <tr>
+                <td>{MODEL[arm.model] ?? arm.model}</td>
+                <td>{POOL[arm.pool] ?? arm.pool}</td>
+                <td>{arm.token}</td>
+                <td>{DIRECTION[arm.direction] ?? arm.direction}</td>
+                <td class="num">{arm.rank}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <p class="dm__source">Data: results/steering_controls_multiplicity.json in the causal-probe repository.</p>
+</section>
+
+<div class="chart-tip" data-chart-tip hidden></div>

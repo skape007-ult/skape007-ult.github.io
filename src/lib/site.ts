@@ -20,8 +20,19 @@ export async function getSite(): Promise<Site> {
 
 /** Research projects in display order. */
 export async function getProjects(): Promise<Project[]> {
-  const all = await getCollection('research');
+  const all = await getCollection('research', ({ data }) => data.section === 'research');
   return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Case studies that belong to the Builds section, served at /builds/<id>/. */
+export async function getBuildStudies(): Promise<Project[]> {
+  const all = await getCollection('research', ({ data }) => data.section === 'builds');
+  return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Site path of a case study. */
+export function studyPath(project: Project): string {
+  return `/${project.data.section}/${project.id}/`;
 }
 
 /** Published posts, newest first. */

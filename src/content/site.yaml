@@ -90,6 +90,7 @@ builds:
     text: "Animations of Newton-Raphson and Further Maths concepts with SymPy differentiation, used as a learning aid."
   - title: Serial Typist
     text: "Camera hand tracking plus keystroke telemetry assigns keypresses to fingers."
+    study: serial-typist
     readout:
       value: "84.8%"
       label: "per-event finger assignment (97% hand-level)"
@@ -145,5 +146,5 @@ beyond:
 
 todos:
   - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
-  - "Builds: add repository links if public (Chess960 engine, J.A.R.V.I.S., Manim maths visualiser, Serial Typist, nanoGPT experiments)"
+  - "Builds: add repository links if public (Chess960 engine, J.A.R.V.I.S., Manim maths visualiser, nanoGPT experiments)"
   - "Builds: add the number of students who used the Manim maths visualiser as a learning aid"

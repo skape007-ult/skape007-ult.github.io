@@ -58,6 +58,8 @@ const site = defineCollection({
         title: z.string(),
         text: z.string(),
         url: z.url().optional(),
+        /** Id of a case study in src/content/research/ with `section: builds`; links the row to it. */
+        study: z.string().optional(),
         readout: readout.optional(),
       }),
     ),
@@ -132,6 +134,10 @@ const research = defineCollection({
         link: z.object({ label: z.string(), url: z.url() }).optional(),
       })
       .optional(),
+    /** Where the case study lives: Research (/research/<id>/) or Builds (/builds/<id>/). */
+    section: z.enum(['research', 'builds']).default('research'),
+    /** Inline interactive demos shown on the case study, in this order. */
+    demos: z.array(z.enum(['grokking', 'superposition', 'probe', 'typist'])).default([]),
     /** Click-to-load interactive demo (never loads on its own). */
     demo: z
       .object({

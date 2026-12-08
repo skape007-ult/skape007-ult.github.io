@@ -1,0 +1,109 @@
+---
+import { existsSync } from 'node:fs';
+import { Picture } from 'astro:assets';
+import DemoFrame from './DemoFrame.astro';
+import diagnostics from '../../assets/figures/typist-session-diagnostics.png';
+import report from '../../data/typist-report.json';
+
+const hasVideo = existsSync('public/typist-demo.mp4');
+const { timing, bigrams, accuracy } = report;
+const share = (count: number) => `${((100 * count) / accuracy.n).toFixed(1)}%`;
+const categories = [
+  { name: 'Same finger', count: bigrams.category_counts.same_finger, median: bigrams.category_medians_ms.same_finger },
+  { name: 'Same hand, different finger', count: bigrams.category_counts.same_hand_diff_finger, median: bigrams.category_medians_ms.same_hand_diff_finger },
+  { name: 'Other hand', count: bigrams.category_counts.cross_hand, median: bigrams.category_medians_ms.cross_hand },
+];
+const slowest = Math.max(...categories.map((c) => c.median));
+const busiest = Math.max(...report.fingerWorkload.map((f) => f.count));
+---
+
+<section class="dm" aria-labelledby="demo-typist-video-title">
+  <header class="dm__head">
+    <h3 class="dm__title" id="demo-typist-video-title">The rig, recorded</h3>
+    <p>
+      The session behind the numbers on this page: a phone above the keyboard, with the hand landmarks the pipeline tracks drawn over the video. Recorded
+      {report.recorded}, {timing.total_presses} key presses.
+    </p>
+  </header>
+  {
+    hasVideo ? (
+      <video class="ty-video" data-lazy-video muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label="Top-down video of two hands typing on a laptop keyboard with tracked hand landmarks drawn over them">
+        <source src="/typist-demo.mp4" type="video/mp4" />
+      </video>
+    ) : (
+      <p class="ty-empty">Video to be added.</p>
+    )
+  }
+</section>
+
+<section class="dm" aria-labelledby="demo-typist-session-title">
+  <header class="dm__head">
+    <h3 class="dm__title" id="demo-typist-session-title">What that session showed</h3>
+    <p>Straight from the pipeline's report for the session in the video.</p>
+  </header>
+  <div class="ty-stats">
+    <div class="ty-stat"><span class="dm-label">Words per minute, burst</span><b>{timing.wpm.burst}</b><small>60,000 ÷ (median interval × 5)</small></div>
+    <div class="ty-stat ty-stat--multi"><span class="dm-label">Raw / active / peak</span><b>{timing.wpm.raw} / {timing.wpm.active} / {timing.wpm.peak}</b><small>wall clock / pauses removed / fastest quarter</small></div>
+    <div class="ty-stat"><span class="dm-label">Median interval</span><b>{timing.iki_median_ms} ms</b><small>between key presses</small></div>
+    <div class="ty-stat"><span class="dm-label">Finger accuracy</span><b>{share(accuracy.v2.finger)}</b><small>{accuracy.v2.finger} of {accuracy.n} hand-labelled presses; hand {share(accuracy.v2.hand)}</small></div>
+  </div>
+
+  <div class="ty-grid ty-grid--even">
+    <div>
+      <h4 class="ty-h">Key pairs by finger relationship</h4>
+      <ul class="ty-bars">
+        {
+          categories.map((c) => (
+            <li>
+              <span class="ty-bars__name">{c.name}</span>
+              <span class="ty-bars__track"><i style={`width:${((c.median / slowest) * 100).toFixed(1)}%`} /></span>
+              <span class="ty-bars__val">{c.median} ms <small>· {c.count} pairs</small></span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="dm-note">Median time between the two presses. Pairs typed by the same finger are the slowest.</p>
+    </div>
+    <div>
+      <h4 class="ty-h">Finger workload</h4>
+      <ul class="ty-bars">
+        {
+          report.fingerWorkload.map((f) => (
+            <li>
+              <span class="ty-bars__name">{f.finger}</span>
+              <span class="ty-bars__track"><i style={`width:${((f.count / busiest) * 100).toFixed(1)}%`} /></span>
+              <span class="ty-bars__val">{f.count} <small>· {f.pct.toFixed(1)}%</small></span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <p class="dm__source">Data: analysis.json and labels.csv for session {report.source.session}.</p>
+</section>
+
+<DemoFrame kind="typist" id="demo-typist" title="Try it: analyse your own typing" loadLabel="Load the typing analyser">
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/typist.ts';
+    </script>
+  </Fragment>
+
+  <p slot="intro">
+    The timing half of the pipeline, running in your browser: type, and it reports your slowest keys, slowest key pairs, same-finger pairs, hand
+    alternation and words per minute. Or replay the recorded session through the same analysis.
+  </p>
+
+  <div class="dm__plate">
+    <Picture
+      src={diagnostics}
+      alt="Diagnostics for the recorded session in four plots: intervals between key presses around a 129 ms median; right-hand fingertip height over time; distance from each key press to the nearest video frame, median 8.9 ms; and palm size for each hand over time."
+      formats={['avif', 'webp']}
+      widths={[720, 1100, 1600]}
+      sizes="(min-width: 900px) 760px, 100vw"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <p class="ty-fingering">Assumes standard fingering. The full rig identifies the actual finger with a camera (84.8% per keystroke, 97% hand-level).</p>
+</DemoFrame>

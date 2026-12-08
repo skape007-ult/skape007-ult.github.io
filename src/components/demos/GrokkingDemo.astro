@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import DemoFrame from './DemoFrame.astro';
+import figure from '../../assets/figures/grokking-baseline.png';
+import data from '../../data/grokking-curves.json';
+
+const number = (value: number) => value.toLocaleString('en-GB');
+const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
+const rows = [
+  ...data.baseline.seeds.map((s) => ({ run: 'Weight decay 1.0', ...s })),
+  ...data.noDecay.seeds.map((s) => ({ run: 'No weight decay', ...s })),
+];
+const full = 'https://skape007-ult.github.io/grokking-visualiser/';
+---
+
+<DemoFrame kind="grokking" id="demo-grokking" title="Scrub through training" loadLabel="Load the interactive scrubber">
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/grokking.ts';
+    </script>
+  </Fragment>
+
+  <p slot="intro">
+    Train and test accuracy for (a + b) mod {data.baseline.p} on {data.baseline.trainFrac * 100}% of the data. Drag the slider, or use the arrow
+    keys, to move through the {number(data.baseline.totalSteps)} training steps; switch weight decay off to see the comparison run.
+  </p>
+
+  <div class="dm__plate">
+    <Picture
+      src={figure}
+      alt="Static plot of the baseline run: train accuracy reaches 1.0 after about 100 steps while test accuracy rises only near step 10,000."
+      formats={['avif', 'webp']}
+      widths={[720, 1100]}
+      sizes="(min-width: 900px) 760px, 100vw"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <Fragment slot="after">
+    <div class="dm-scroll">
+      <table class="dm-table">
+        <caption>All six runs, {number(data.baseline.totalSteps)} steps each: first step with test accuracy of 95% or more, and final test accuracy</caption>
+        <thead>
+          <tr>
+            <th scope="col">Run</th>
+            <th scope="col">Seed</th>
+            <th scope="col" class="num">First step at 95% test</th>
+            <th scope="col" class="num">Final test</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <td>{row.run}</td>
+                <td>{row.seed}</td>
+                <td class="num">{row.grokStep ? number(row.grokStep) : 'never'}</td>
+                <td class="num">{percent(row.finalTest)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="dm__cta">
+      <a class="btn btn--primary" href={full} rel="noopener">
+        Open full interactive visualiser <span class="btn__glyph" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <p class="dm__source">Data: site/data/runs/baseline.json and no_decay.json in the grokking-visualiser repository.</p>
+  </Fragment>
+</DemoFrame>

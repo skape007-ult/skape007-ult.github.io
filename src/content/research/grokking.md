@@ -20,10 +20,8 @@ figure:
 links:
   repo: https://github.com/skape007-ult/grokking-visualiser
   demo: https://skape007-ult.github.io/grokking-visualiser/
-demo:
-  url: https://skape007-ult.github.io/grokking-visualiser/
-  title: "Grokking visualiser"
-  poster: /demos/grokking-visualiser.avif
+demos:
+  - grokking
 todos:
   - "Grokking case study: add a Question section"
   - "Grokking case study: add a Limitations & negative results section"
