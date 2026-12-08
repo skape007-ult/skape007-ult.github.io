@@ -50,7 +50,7 @@ const site = defineCollection({
     now: z.array(z.object({ label: z.string(), text: z.string(), status: status.optional() })),
     education: z.array(timelineItem),
     experience: z.array(timelineItem),
-    community: z.array(z.object({ name: z.string(), text: z.string() })),
+    community: z.array(z.object({ name: z.string(), text: z.string() })).default([]),
     skills: z.object({ tools: z.string(), methods: z.string() }),
     fiction: z.string(),
     builds: z.array(

@@ -57,7 +57,7 @@ const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en
       <ul class="ty-trio">
         <li><b>{timing.wpm.raw}</b>raw, by the clock</li>
         <li><b>{timing.wpm.active}</b>with pauses removed</li>
-        <li><b>{timing.wpm.peak}</b>fastest quarter</li>
+        <li><b>{timing.wpm.peak}</b>sprint: a quarter of presses came at least this fast</li>
       </ul>
     </div>
     <div class="ty-stat"><span class="dm-label">Median interval</span><b>{timing.iki_median_ms} ms</b><small>between key presses</small></div>
@@ -78,7 +78,11 @@ const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en
           ))
         }
       </ul>
-      <p class="dm-note">Median time between the two presses. Pairs typed by the same finger are the slowest.</p>
+      <p class="dm-note">
+        Median time between the two presses. Pairs typed by the same finger are the slowest. The counts add up to {report.bigrams.total_occurrences},
+        not {timing.total_presses - 1}, because a pair is one letter press followed by the next letter press: {timing.total_letter_presses} of the
+        session's {timing.total_presses} key presses are letters, and any other key (Space, punctuation, Backspace) is skipped.
+      </p>
     </div>
     <div>
       <h4 class="ty-h">Finger workload</h4>

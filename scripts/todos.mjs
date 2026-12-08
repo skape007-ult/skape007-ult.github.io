@@ -15,8 +15,8 @@ if (!existsSync(new URL('public/Sahil_Paliwal_CV.pdf', root))) {
 }
 for (const report of site.writing?.reports ?? []) {
   if (report.file && !existsSync(new URL(report.file, root))) {
-    files.push(`Add ${report.file} (the Writing entry links to ${report.url} and will 404 until it exists)`);
-    console.warn(`[todo] ${report.file} is missing: the link is kept and will 404 until the file is added.`);
+    files.push(`Add ${report.file} (the Writing entry shows no link to ${report.url} until the file exists)`);
+    console.warn(`[todo] ${report.file} is missing: its link is hidden until the file is added.`);
   }
 }
 if (files.length) sections.push(['Files', files]);

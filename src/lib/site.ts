@@ -1,5 +1,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export type Site = CollectionEntry<'site'>['data'];
 export type Project = CollectionEntry<'research'>;
@@ -16,6 +18,14 @@ export async function getSite(): Promise<Site> {
   const entry = await getEntry('site', 'site');
   if (!entry) throw new Error('src/content/site.yaml is missing or invalid');
   return entry.data;
+}
+
+/**
+ * Whether a report's PDF is in the repository when the site is built.
+ * A report that names no `file` is taken to be there. A missing file hides the link.
+ */
+export function reportAvailable(report: { file?: string | undefined }): boolean {
+  return !report.file || existsSync(join(process.cwd(), report.file));
 }
 
 /** Research projects in display order. */

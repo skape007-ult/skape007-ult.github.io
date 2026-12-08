@@ -45,7 +45,7 @@ The file is validated at build time against the schema in [`src/content.config.t
 | Beyond research | `beyond` in `site.yaml` |
 | News | [`src/content/news.yaml`](src/content/news.yaml): `date` (`YYYY-MM` or `YYYY-MM-DD`), `text`, optional `url`; sorted newest first |
 
-A report listed under `writing.reports` names its PDF in `file:` (for example `public/IPQ_report.pdf`). If that file is missing, the build warns and adds it to `TODO.md`.
+A report listed under `writing.reports` names its PDF in `file:` (for example `public/IPQ_report.pdf`). The build checks for that file: while it is missing, the entry is shown without a link, the build warns, and the file is listed in `TODO.md`. File names are case-sensitive on GitHub Pages, so `IPQ_Report.pdf` would not serve `/IPQ_report.pdf`.
 
 ### TODOs
 
