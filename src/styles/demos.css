@@ -398,9 +398,7 @@
 
 /* Superposition phase diagram */
 .sp-grids {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px 24px;
+  max-width: 460px;
   border-radius: var(--radius-md);
 }
 
@@ -444,8 +442,52 @@
   pointer-events: none;
 }
 
-.sp-grids--diff rect:not(.sp-diff, .sp-cursor) {
-  opacity: 0.28;
+.sp-grid .sp-same {
+  opacity: 0.2;
+}
+
+/* The colour key and axes, spelled out before the diagram. */
+.cs__body .dm .sp-key {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+  margin: 14px 0 0;
+  font-size: var(--text-14);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.sp-key div {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.sp-key dt {
+  grid-column: 2;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sp-key dd {
+  grid-column: 2;
+  margin: 0;
+}
+
+.sp-key .sp-swatch {
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin-top: 5px;
+}
+
+.sp-key--plain div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sp-key--plain dt,
+.sp-key--plain dd {
+  grid-column: 1;
 }
 
 .sp-options {
@@ -860,6 +902,69 @@
   aspect-ratio: 656 / 480;
   border-radius: var(--radius-md);
   background: var(--bg);
+}
+
+/* Replay: the video and the text typed during it, side by side on wide screens. */
+.ty-replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .ty-replay {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+}
+
+.ty-typed .ty-h {
+  margin-top: 0;
+}
+
+.cs__body .dm .ty-typed__text {
+  min-height: 9.6em;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ty-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 1px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: ty-blink 1.06s steps(1, end) infinite;
+}
+
+@keyframes ty-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ty-typed .dm-seg {
+  margin-top: 12px;
+}
+
+.ty-replay[data-demo-state='live'] .ty-typed__fallback {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ty-caret {
+    animation: none;
+  }
 }
 
 .ty-stats {

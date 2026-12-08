@@ -9,3 +9,4 @@ playwright-report/
 test-results/
 tests/.lighthouse/
 tests/screenshots/**/*.png
+tests/.shot.mjs

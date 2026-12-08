@@ -60,11 +60,20 @@ const write = (name, value) => writeFileSync(join(out, name), JSON.stringify(val
   assert.equal(((100 * accuracy.v2.hand) / 66).toFixed(1), '97.0');
   assert.equal(((100 * accuracy.v2wrist.finger) / 66).toFixed(1), '80.3');
 
+  // When each video frame was captured (frame_timestamps.csv), on the same clock as the key presses.
+  // The overlay video plays these frames at a fixed 30 per second, so frame k is at k / 30 s of video.
+  // Stored as the first frame's time and whole-millisecond steps between frames.
+  const frameMs = csv(join(dir, 'frame_timestamps.csv')).map((row) => Math.round(Number(row.t_mono) * 1000));
+  assert.ok(frameMs.every((t, i) => i === 0 || t >= frameMs[i - 1]), 'frame times must not go backwards');
+  assert.ok(frameMs[0] < events[0][0] && frameMs.at(-1) > events.at(-1)[0], 'the video must cover every key event');
+  const frames = { fps: 30, startMs: frameMs[0], stepsMs: frameMs.slice(1).map((t, i) => t - frameMs[i]) };
+
   write('typist-session.json', {
     source: { repository: 'skape007-ult/serial_typist', commit: commit(TYPIST), session: SESSION },
     recorded: meta.start_time_iso.slice(0, 10),
     events,
     fingers,
+    frames,
   });
   write('typist-report.json', {
     source: { repository: 'skape007-ult/serial_typist', commit: commit(TYPIST), session: SESSION, file: `sessions/${SESSION}/analysis.json` },

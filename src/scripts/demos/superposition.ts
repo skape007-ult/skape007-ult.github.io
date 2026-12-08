@@ -1,6 +1,6 @@
-// Hoverable n=2, m=1 phase diagram (empirical majority vs theory) and the Phase 1 sparsity sweep.
+// Hoverable n=2, m=1 phase diagram (trained models, theory, or where they disagree) and the Phase 1 sparsity sweep.
 import data from '../../data/superposition-phase.json';
-import { announce, el, fmt, svg } from './dom';
+import { announce, el, fmt, segmented, svg } from './dom';
 import type { DemoHandle } from './loader';
 
 const { phase2: p2, phase1: p1 } = data;
@@ -10,52 +10,69 @@ const SIZE = N * CELL;
 const cls = (grid: string, row: number, col: number) => Number(grid[row * N + col]);
 const sig = (value: number) => (value >= 1 ? fmt(value, 2) : value.toPrecision(2));
 
+type View = 'trained' | 'theory' | 'diff';
+
 function mount(stage: HTMLElement): DemoHandle {
   let row = 14;
   let col = 14;
-  const cursors: SVGRectElement[] = [];
+  let view: View = 'trained';
+  const disagree = N * N - p2.agreeingCells;
+  const CAPTION: Record<View, string> = {
+    trained: `Trained models: the class most of the ${p2.seeds} seeds end in`,
+    theory: 'Theory: the cheapest of the three solution families',
+    diff: `The ${disagree} cells where trained models and theory disagree, coloured by what the trained models did`,
+  };
 
-  function panel(title: string, grid: string, id: string) {
-    const chart = svg('svg', { viewBox: `-34 -4 ${SIZE + 40} ${SIZE + 34}`, class: 'dm-chart sp-grid', role: 'img', 'aria-labelledby': id });
-    chart.append(svg('title', { id, text: `${title}: class of each cell by relative importance and feature density` }));
-    const cells = svg('g');
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        // Row 0 is density 1 and sits at the bottom, as in the repository's figure.
-        const rect = svg('rect', { x: c * CELL, y: (N - 1 - r) * CELL, width: CELL, height: CELL, class: `sp-c${cls(grid, r, c)}`, 'data-r': r, 'data-c': c });
-        if (cls(p2.majority, r, c) !== cls(p2.theory, r, c)) rect.classList.add('sp-diff');
-        cells.append(rect);
-      }
+  // One grid; the toggle changes what its cells show.
+  const chart = svg('svg', { viewBox: `-34 -4 ${SIZE + 40} ${SIZE + 34}`, class: 'dm-chart sp-grid', role: 'img', 'aria-labelledby': 'sp-grid-title' });
+  const title = svg('title', { id: 'sp-grid-title' });
+  const cells = svg('g');
+  const rects: SVGRectElement[] = [];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      // Row 0 is density 1 and sits at the bottom, as in the repository's figure.
+      const rect = svg('rect', { x: c * CELL, y: (N - 1 - r) * CELL, width: CELL, height: CELL, 'data-r': r, 'data-c': c });
+      rects.push(rect);
+      cells.append(rect);
     }
-    const cursor = svg('rect', { width: CELL, height: CELL, class: 'sp-cursor' });
-    cursors.push(cursor);
-    const axis = svg('g', { class: 'dm-axes', 'aria-hidden': 'true' });
-    for (const [value, at] of [[0.1, 0], [1, 14.5], [10, 29]] as const) axis.append(svg('text', { x: at * CELL + CELL / 2, y: SIZE + 14, 'text-anchor': 'middle', text: String(value) }));
-    for (const [value, at] of [[1, 0], [0.1, 14.5], [0.01, 29]] as const) axis.append(svg('text', { x: -6, y: (N - 1 - at) * CELL + CELL / 2 + 4, 'text-anchor': 'end', text: String(value) }));
-    chart.append(cells, cursor, axis);
-    chart.addEventListener('pointermove', (event) => {
-      const target = event.target as Element;
-      if (!target.hasAttribute('data-r')) return;
-      row = Number(target.getAttribute('data-r'));
-      col = Number(target.getAttribute('data-c'));
-      update();
-    });
-    return el('figure', { class: 'sp-panel' }, el('figcaption', { class: 'dm-label', text: title }), chart);
   }
+  const cursor = svg('rect', { width: CELL, height: CELL, class: 'sp-cursor' });
+  const axis = svg('g', { class: 'dm-axes', 'aria-hidden': 'true' });
+  for (const [value, at] of [[0.1, 0], [1, 14.5], [10, 29]] as const) axis.append(svg('text', { x: at * CELL + CELL / 2, y: SIZE + 14, 'text-anchor': 'middle', text: String(value) }));
+  for (const [value, at] of [[1, 0], [0.1, 14.5], [0.01, 29]] as const) axis.append(svg('text', { x: -6, y: (N - 1 - at) * CELL + CELL / 2 + 4, 'text-anchor': 'end', text: String(value) }));
+  chart.append(title, cells, cursor, axis);
+  chart.addEventListener('pointermove', (event) => {
+    const target = event.target as Element;
+    if (!target.hasAttribute('data-r')) return;
+    row = Number(target.getAttribute('data-r'));
+    col = Number(target.getAttribute('data-c'));
+    update();
+  });
 
+  const caption = el('figcaption', { class: 'dm-label' });
   const readout = el('p', { class: 'dm-readout sp-readout', 'aria-live': 'polite' });
   const grids = el(
     'div',
     { class: 'sp-grids', tabindex: 0, role: 'group', 'aria-label': 'Phase diagram. Use the arrow keys to move between cells.' },
-    panel('Empirical (majority of 3 seeds)', p2.majority, 'sp-empirical'),
-    panel('Theory (best of 3 solution families)', p2.theory, 'sp-theory'),
+    el('figure', { class: 'sp-panel' }, caption, chart),
   );
 
+  function paint() {
+    rects.forEach((rect, i) => {
+      const r = Math.floor(i / N);
+      const c = i % N;
+      const trained = cls(p2.majority, r, c);
+      const theory = cls(p2.theory, r, c);
+      rect.setAttribute('class', `sp-c${view === 'theory' ? theory : trained}${view === 'diff' && trained === theory ? ' sp-same' : ''}`);
+    });
+    caption.textContent = CAPTION[view];
+    title.textContent = `${CAPTION[view]}, by relative importance and feature density`;
+    grids.dataset.view = view;
+  }
+
   function update() {
-    for (const cursor of cursors) {
-      cursor.setAttribute('x', String(col * CELL));
-      cursor.setAttribute('y', String((N - 1 - row) * CELL));
-    }
+    cursor.setAttribute('x', String(col * CELL));
+    cursor.setAttribute('y', String((N - 1 - row) * CELL));
     const empirical = cls(p2.majority, row, col);
     const theory = cls(p2.theory, row, col);
     const seeds = p2.perSeed.map((grid) => p2.classNames[cls(grid, row, col)]);
@@ -63,7 +80,7 @@ function mount(stage: HTMLElement): DemoHandle {
     readout.replaceChildren(
       el('span', {}, 'importance ', el('b', { text: sig(p2.relImportance[col]) })),
       el('span', {}, 'density ', el('b', { text: sig(p2.density[row]) })),
-      el('span', {}, 'empirical ', el('b', { text: p2.classNames[empirical] }), unanimous ? ' (all 3 seeds)' : ` (seeds: ${seeds.join(', ')})`),
+      el('span', {}, 'trained ', el('b', { text: p2.classNames[empirical] }), unanimous ? ' (all 3 seeds)' : ` (seeds: ${seeds.join(', ')})`),
       el('span', {}, 'theory ', el('b', { text: p2.classNames[theory] })),
       el('span', {}, el('b', { text: empirical === theory ? 'agree' : 'disagree' })),
     );
@@ -79,15 +96,26 @@ function mount(stage: HTMLElement): DemoHandle {
     update();
   });
 
-  const disagree = N * N - p2.agreeingCells;
-  const toggle = el('input', { type: 'checkbox', id: 'sp-diff' });
-  toggle.addEventListener('change', () => grids.classList.toggle('sp-grids--diff', toggle.checked));
+  const views = segmented(
+    'sp-view',
+    'Show',
+    [
+      { value: 'trained', label: 'Trained' },
+      { value: 'theory', label: 'Theory' },
+      { value: 'diff', label: `Disagreements (${disagree})` },
+    ],
+    view,
+    (value) => {
+      view = value as View;
+      paint();
+    },
+  );
   const legend = el(
     'ul',
     { class: 'sp-legend' },
     ...p2.classNames.map((name, i) => el('li', {}, el('span', { class: `sp-swatch sp-c${i}` }), name)),
   );
-  const options = el('div', { class: 'dm-controls sp-options' }, legend, el('label', { class: 'sp-check', for: 'sp-diff' }, toggle, ` Mark the ${disagree} cells where they disagree`));
+  const options = el('div', { class: 'dm-controls sp-options' }, views, legend);
 
   // Phase 1: feature norms at each sparsity, with the repository's 0.5 threshold.
   // Drawn at the size it is shown, so the axis stays readable on a phone.
@@ -145,6 +173,7 @@ function mount(stage: HTMLElement): DemoHandle {
     el('p', { class: 'dm-note', text: 'Bars are the norm of each feature direction for seed 0, most important feature first; the dotted line is the 0.5 threshold used to count a feature as represented.' }),
   );
   stage.hidden = false;
+  paint();
   update();
   layoutBars();
   drawBars();

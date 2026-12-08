@@ -47,8 +47,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-demo-kind]')) {
     started = true;
     try {
       const mount = await load(root, kind);
-      const handle = mount(stage, { reduced }) ?? {};
       stage.hidden = false;
+      const handle = mount(stage, { reduced }) ?? {};
       if (fallback) fallback.hidden = true;
       root.dataset.demoState = 'live';
       // Off-screen demos stop any timers or playback.
@@ -60,7 +60,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-demo-kind]')) {
     }
   };
 
-  if (reduced) {
+  // A demo marked data-demo-reduced="mount" has its own still presentation and mounts as usual.
+  if (reduced && root.dataset.demoReduced !== 'mount') {
     root.dataset.demoState = 'static';
     if (button) {
       button.hidden = false;
@@ -92,10 +93,12 @@ for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-lazy
   };
   new IntersectionObserver(
     ([entry]) => {
+      // A video with data-lazy-video="manual" is played and paused by its own demo.
+      const manual = video.dataset.lazyVideo === 'manual';
       if (entry.isIntersecting) {
         attach();
-        if (!reduced) void video.play().catch(() => {});
-      } else if (attached) video.pause();
+        if (!reduced && !manual) void video.play().catch(() => {});
+      } else if (attached && !manual) video.pause();
     },
     { threshold: 0.35 },
   ).observe(video);

@@ -15,11 +15,61 @@ const cells = p2.grid * p2.grid;
     </script>
   </Fragment>
 
-  <p slot="intro">
-    Each cell is one setting of relative importance and feature density for n = {p2.n} features in m = {p2.m} dimension, trained with {p2.seeds} seeds.
-    Hover a cell, or focus the diagram and use the arrow keys, to compare the trained models with the theory. They agree on {p2.agreeingCells} of {cells}{' '}
-    cells ({p2.agreement.toFixed(2)}).
-  </p>
+  <Fragment slot="intro">
+    <p>
+      Each cell of the grid is one experiment: {p2.n} features competing for {p2.m} hidden dimension, at one setting of how important feature 1 is and how
+      often the features are active. The colour says what the model did with feature 1.
+    </p>
+    <dl class="sp-key">
+      <div>
+        <span class="sp-swatch sp-c0" aria-hidden="true"></span>
+        <dt>Not represented</dt>
+        <dd>The dimension goes to feature 0 and feature 1 is dropped (its weight is below {p2.threshold}).</dd>
+      </div>
+      <div>
+        <span class="sp-swatch sp-c1" aria-hidden="true"></span>
+        <dt>Dedicated dimension</dt>
+        <dd>Feature 1 gets the dimension to itself and feature 0 is dropped.</dd>
+      </div>
+      <div>
+        <span class="sp-swatch sp-c2" aria-hidden="true"></span>
+        <dt>Superposition</dt>
+        <dd>Both features are stored in the one dimension (both weights are at least {p2.threshold}).</dd>
+      </div>
+    </dl>
+    <dl class="sp-key sp-key--plain">
+      <div>
+        <dt>Across: relative importance of feature 1</dt>
+        <dd>
+          How much an error on feature 1 costs compared with feature 0, whose importance is 1. From {p2.relImportance[0]} on the left to{' '}
+          {p2.relImportance.at(-1)} on the right, on a log scale.
+        </dd>
+      </div>
+      <div>
+        <dt>Up: feature density</dt>
+        <dd>
+          How often each feature is active (1 − S). From {p2.density[0]}, always active, at the bottom, to {p2.density.at(-1)}, active 1% of the time, at
+          the top, on a log scale.
+        </dd>
+      </div>
+      <div>
+        <dt>Trained against theory</dt>
+        <dd>
+          Trained: {p2.seeds} models per cell from different random seeds; the cell takes the class most of them end in. Theory: the lowest loss each of
+          the three solutions can reach is computed for the cell, and the cheapest wins. The two agree on {p2.agreeingCells} of {cells} cells ({
+            p2.agreement.toFixed(2)
+          }).
+        </dd>
+      </div>
+      <div>
+        <dt>Using it</dt>
+        <dd>
+          Hover a cell, or focus the grid and use the arrow keys, to read both answers for that cell. The buttons switch the grid between the trained
+          models, the theory, and only the cells where they disagree.
+        </dd>
+      </div>
+    </dl>
+  </Fragment>
 
   <div class="dm__plate">
     <Picture
