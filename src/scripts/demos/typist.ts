@@ -6,6 +6,7 @@ import { announce, el, fmt, pct, segmented } from './dom';
 import type { DemoContext, DemoHandle } from './loader';
 
 const ROWS = ['qwertyuiop', "asdfghjkl;'", 'zxcvbnm,./'];
+const MAX_GAP_MS = 2000;
 const PROMPT = 'the quick brown fox jumps over the lazy dog';
 const CATEGORY: Record<Category, string> = { sameFinger: 'Same finger', sameHand: 'Same hand, different finger', crossHand: 'Other hand' };
 
@@ -205,14 +206,17 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     playing = true;
     replayButton.textContent = 'Skip to the end';
     show(0);
-    const start = take[0][0];
+    // Real gaps between keys, except that a long idle stretch (away from the box) is cut to MAX_GAP_MS.
+    let at = 0;
     take.forEach((event, i) => {
+      if (i) at += Math.min(event[0] - take[i - 1][0], MAX_GAP_MS);
+      const delay = at;
       timers.push(
         window.setTimeout(() => {
           if (event[1] === 1) flash(event[2]);
           show(i + 1);
           if (i === take.length - 1) stop();
-        }, event[0] - start),
+        }, delay),
       );
     });
   }
@@ -224,7 +228,7 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     replayScreen.hidden = !has;
     replayButton.hidden = !has || reduced;
     replayNote.textContent = has
-      ? `Your ${fmt(presses)} key presses over ${fmt((take[take.length - 1][0] - take[0][0]) / 1000, 1)} seconds${reduced ? ', as they stood when you stopped.' : ', played back at the speed you typed them. Backspace takes characters away again.'}`
+      ? `Your ${fmt(presses)} key presses over ${fmt((take[take.length - 1][0] - take[0][0]) / 1000, 1)} seconds${reduced ? ', as they stood when you stopped.' : ', played back at the speed you typed them. Backspace takes characters away again, and pauses longer than 2 seconds are shortened to 2.'}`
       : 'Nothing to replay yet. Type a few words under “Try it yourself”, then come back here.';
     playBack();
   }

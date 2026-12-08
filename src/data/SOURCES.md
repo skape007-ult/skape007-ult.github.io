@@ -57,7 +57,7 @@ so that test runs with the filter off to match it; text typed by a visitor is an
 the current code does.
 
 "Replay my typing" in the "Try it" demo plays back the visitor's own key presses from that visit, at the times
-the browser recorded them. It uses no stored data, and nothing typed leaves the page.
+the browser recorded them, with any pause longer than 2 seconds shortened to 2. It uses no stored data, and nothing typed leaves the page.
 
 "Try it" mode has no camera, so it assigns each key to the finger standard touch typing uses for it
 (`CANONICAL_FINGERINGS` in `analyze.py`). The page says so next to the results.
