@@ -276,7 +276,7 @@ test.describe('serial typist', () => {
     const { wpm } = report.timing;
     const stats = demo.locator('.ty-stat');
     await expect(stats.nth(0).locator('b')).toHaveText(wpm.burst.toFixed(1));
-    await expect(stats.nth(1).locator('b')).toHaveText(`${Math.round(wpm.raw)} / ${Math.round(wpm.active)} / ${Math.round(wpm.peak)}`);
+    await expect(stats.nth(1).locator('b')).toHaveText([wpm.raw, wpm.active, wpm.peak].map((value) => String(Math.round(value))));
     await expect(stats.nth(3).locator('small')).toContainText(`${report.timing.total_presses} key presses`);
     const counts = report.bigrams.category_counts;
     const rows = demo.locator('table').nth(1).locator('tbody tr');
@@ -303,12 +303,15 @@ test.describe('serial typist', () => {
     await expect(video).toHaveAttribute('preload', 'none');
     await expect(video).toHaveAttribute('poster', '/typist-demo-poster.jpg');
     for (const attribute of ['muted', 'loop', 'playsinline', 'controls']) await expect(video).toHaveAttribute(attribute, '');
+    // Until it nears the screen the video has no source at all, so nothing can be fetched.
+    await expect(video.locator('source')).not.toHaveAttribute('src', /.+/);
     await page.waitForTimeout(500);
     expect(media).toEqual([]);
     expect((await page.request.get('/typist-demo-poster.jpg')).status()).toBe(200);
     expect((await page.request.head('/typist-demo.mp4')).status()).toBe(200);
 
     await video.scrollIntoViewIfNeeded();
+    await expect(video.locator('source')).toHaveAttribute('src', '/typist-demo.mp4');
     // Plays once visible (or, in a browser build without the codec, reports that it has no source).
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused || v.networkState === v.NETWORK_NO_SOURCE)).toBe(true);
     await page.evaluate(() => scrollTo(0, 0));
@@ -370,14 +373,12 @@ test.describe('demos with reduced motion', () => {
   }
 
   test('video does not autoplay', async ({ page }) => {
-    const media: string[] = [];
-    page.on('request', (request) => /\.mp4/.test(request.url()) && media.push(request.url()));
     await page.goto('/builds/serial-typist/');
     const video = page.locator('video[data-lazy-video]');
     await video.scrollIntoViewIfNeeded();
+    await expect(video.locator('source')).toHaveAttribute('src', '/typist-demo.mp4');
     await page.waitForTimeout(800);
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    expect(media).toEqual([]);
     await expect(video).toHaveAttribute('controls', '');
   });
 });
@@ -405,7 +406,13 @@ test.describe('demos without JavaScript', () => {
       if (demo.kind === 'grokking') await expect(root.getByRole('link', { name: /Open full interactive visualiser/ })).toBeVisible();
       if (demo.kind === 'typist') {
         await expect(root.locator('.ty-fingering')).toContainText('Assumes standard fingering.');
-        await expect(page.locator('video[data-lazy-video]')).toHaveAttribute('controls', '');
+        // The script-driven video is hidden; a plain one with its source takes its place.
+        await expect(page.locator('video[data-lazy-video]')).toBeHidden();
+        const plain = page.locator('video:not([data-lazy-video])');
+        await expect(plain).toBeVisible();
+        await expect(plain).toHaveAttribute('controls', '');
+        await expect(plain).toHaveAttribute('preload', 'none');
+        await expect(plain.locator('source')).toHaveAttribute('src', '/typist-demo.mp4');
       }
     });
   }

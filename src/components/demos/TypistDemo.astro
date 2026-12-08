@@ -6,6 +6,7 @@ import diagnostics from '../../assets/figures/typist-session-diagnostics.png';
 import report from '../../data/typist-report.json';
 
 const hasVideo = existsSync('public/typist-demo.mp4');
+const videoLabel = 'Top-down video of two hands typing on a laptop keyboard with tracked hand landmarks drawn over them';
 const { timing, bigrams, accuracy } = report;
 const share = (count: number) => `${((100 * count) / accuracy.n).toFixed(1)}%`;
 const categories = [
@@ -15,21 +16,29 @@ const categories = [
 ];
 const slowest = Math.max(...categories.map((c) => c.median));
 const busiest = Math.max(...report.fingerWorkload.map((f) => f.count));
+const recorded = new Date(`${report.recorded}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <section class="dm" aria-labelledby="demo-typist-video-title">
   <header class="dm__head">
     <h3 class="dm__title" id="demo-typist-video-title">The rig, recorded</h3>
     <p>
-      The session behind the numbers on this page: a phone above the keyboard, with the hand landmarks the pipeline tracks drawn over the video. Recorded
-      {report.recorded}, {timing.total_presses} key presses.
+      The session behind the numbers on this page: a phone above the keyboard, with the hand landmarks the pipeline tracks drawn over the video. Recorded{' '}
+      {recorded}, {timing.total_presses} key presses.
     </p>
   </header>
   {
     hasVideo ? (
-      <video class="ty-video" data-lazy-video muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label="Top-down video of two hands typing on a laptop keyboard with tracked hand landmarks drawn over them">
-        <source src="/typist-demo.mp4" type="video/mp4" />
-      </video>
+      <>
+        <video class="ty-video" data-lazy-video muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
+          <source data-src="/typist-demo.mp4" type="video/mp4" />
+        </video>
+        <noscript>
+          <video class="ty-video" muted loop playsinline controls preload="none" poster="/typist-demo-poster.jpg" width="656" height="480" aria-label={videoLabel}>
+            <source src="/typist-demo.mp4" type="video/mp4" />
+          </video>
+        </noscript>
+      </>
     ) : (
       <p class="ty-empty">Video to be added.</p>
     )
@@ -43,7 +52,14 @@ const busiest = Math.max(...report.fingerWorkload.map((f) => f.count));
   </header>
   <div class="ty-stats">
     <div class="ty-stat"><span class="dm-label">Words per minute, burst</span><b>{timing.wpm.burst}</b><small>60,000 ÷ (median interval × 5)</small></div>
-    <div class="ty-stat ty-stat--multi"><span class="dm-label">Raw / active / peak</span><b>{timing.wpm.raw} / {timing.wpm.active} / {timing.wpm.peak}</b><small>wall clock / pauses removed / fastest quarter</small></div>
+    <div class="ty-stat">
+      <span class="dm-label">Other measures, wpm</span>
+      <ul class="ty-trio">
+        <li><b>{timing.wpm.raw}</b>raw, by the clock</li>
+        <li><b>{timing.wpm.active}</b>with pauses removed</li>
+        <li><b>{timing.wpm.peak}</b>fastest quarter</li>
+      </ul>
+    </div>
     <div class="ty-stat"><span class="dm-label">Median interval</span><b>{timing.iki_median_ms} ms</b><small>between key presses</small></div>
     <div class="ty-stat"><span class="dm-label">Finger accuracy</span><b>{share(accuracy.v2.finger)}</b><small>{accuracy.v2.finger} of {accuracy.n} hand-labelled presses; hand {share(accuracy.v2.hand)}</small></div>
   </div>

@@ -90,18 +90,25 @@ function mount(stage: HTMLElement): DemoHandle {
   const options = el('div', { class: 'dm-controls sp-options' }, legend, el('label', { class: 'sp-check', for: 'sp-diff' }, toggle, ` Mark the ${disagree} cells where they disagree`));
 
   // Phase 1: feature norms at each sparsity, with the repository's 0.5 threshold.
-  const BW = 600;
+  // Drawn at the size it is shown, so the axis stays readable on a phone.
+  let BW = 600;
   const BH = 150;
-  const bars = svg('svg', { viewBox: `-30 -8 ${BW + 36} ${BH + 30}`, class: 'dm-chart', role: 'img', 'aria-labelledby': 'sp-bars-title' });
-  bars.append(svg('title', { id: 'sp-bars-title', text: 'Norm of each of the 20 feature directions at the selected sparsity' }));
+  const bars = svg('svg', { class: 'dm-chart', role: 'img', 'aria-labelledby': 'sp-bars-title' });
   const top = 1.4;
   const by = (value: number) => BH - (Math.min(value, top) / top) * BH;
   const barAxis = svg('g', { class: 'dm-axes', 'aria-hidden': 'true' });
-  for (const tick of [0, 0.5, 1]) barAxis.append(svg('line', { x1: 0, x2: BW, y1: by(tick), y2: by(tick) }), svg('text', { x: -6, y: by(tick) + 4, 'text-anchor': 'end', text: String(tick) }));
-  barAxis.append(svg('text', { x: 0, y: BH + 18, text: 'feature 0 (most important)' }), svg('text', { x: BW, y: BH + 18, 'text-anchor': 'end', text: 'feature 19' }));
-  const threshold = svg('line', { class: 'dm-mark-line', x1: 0, x2: BW, y1: by(p1.representedThreshold), y2: by(p1.representedThreshold) });
+  const threshold = svg('line', { class: 'dm-mark-line', x1: 0, y1: by(p1.representedThreshold), y2: by(p1.representedThreshold) });
   const barGroup = svg('g');
-  bars.append(barAxis, barGroup, threshold);
+  bars.append(svg('title', { id: 'sp-bars-title', text: 'Norm of each of the 20 feature directions at the selected sparsity' }), barAxis, barGroup, threshold);
+
+  function layoutBars() {
+    BW = Math.round(Math.min(Math.max((stage.clientWidth || 636) - 36, 240), 600));
+    bars.setAttribute('viewBox', `-30 -8 ${BW + 36} ${BH + 30}`);
+    barAxis.replaceChildren();
+    for (const tick of [0, 0.5, 1]) barAxis.append(svg('line', { x1: 0, x2: BW, y1: by(tick), y2: by(tick) }), svg('text', { x: -6, y: by(tick) + 4, 'text-anchor': 'end', text: String(tick) }));
+    barAxis.append(svg('text', { x: 0, y: BH + 18, text: BW < 420 ? 'feature 0' : 'feature 0 (most important)' }), svg('text', { x: BW, y: BH + 18, 'text-anchor': 'end', text: 'feature 19' }));
+    threshold.setAttribute('x2', String(BW));
+  }
   const slider = el('input', { type: 'range', class: 'dm-range', id: 'sp-sparsity', min: 0, max: p1.summary.length - 1, step: 1, value: 0 });
   const barReadout = el('p', { class: 'dm-readout', id: 'sp-bar-readout' });
   slider.setAttribute('aria-describedby', 'sp-bar-readout');
@@ -113,7 +120,8 @@ function mount(stage: HTMLElement): DemoHandle {
     barGroup.replaceChildren(
       ...p1.norms[i].map((norm, f) => {
         const h = BH - by(norm);
-        return svg('rect', { x: f * step + 2, y: by(norm), width: step - 4, height: Math.max(h, 0.5), rx: Math.min(3, h / 2), class: norm > p1.representedThreshold ? 'sp-bar sp-bar--on' : 'sp-bar' });
+        const gap = BW < 420 ? 1 : 2;
+        return svg('rect', { x: f * step + gap, y: by(norm), width: step - gap * 2, height: Math.max(h, 0.5), rx: Math.min(3, h / 2), class: norm > p1.representedThreshold ? 'sp-bar sp-bar--on' : 'sp-bar' });
       }),
     );
     barReadout.replaceChildren(
@@ -134,10 +142,19 @@ function mount(stage: HTMLElement): DemoHandle {
     el('div', { class: 'dm-scrub' }, el('label', { class: 'dm-label', for: 'sp-sparsity', text: 'Sparsity S' }), slider),
     bars,
     barReadout,
-    el('p', { class: 'dm-note', text: 'Bars are the norm of each feature direction for seed 0; the dotted line is the 0.5 threshold used to count a feature as represented.' }),
+    el('p', { class: 'dm-note', text: 'Bars are the norm of each feature direction for seed 0, most important feature first; the dotted line is the 0.5 threshold used to count a feature as represented.' }),
   );
+  stage.hidden = false;
   update();
+  layoutBars();
   drawBars();
+  let width = stage.clientWidth;
+  new ResizeObserver(() => {
+    if (stage.clientWidth === width || !stage.clientWidth) return;
+    width = stage.clientWidth;
+    layoutBars();
+    drawBars();
+  }).observe(stage);
   return {};
 }
 

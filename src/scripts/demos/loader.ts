@@ -79,14 +79,23 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-demo-kind]')) {
   observer.observe(root);
 }
 
-// Videos load nothing until they are near the viewport, play only while visible and never autoplay
-// for visitors who prefer reduced motion (the controls stay available).
+// Videos have no source in the markup, so no browser can fetch them early. The source is attached
+// when the video nears the viewport; it then plays only while visible, and never on its own for
+// visitors who prefer reduced motion (the controls stay available).
 for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-lazy-video]')) {
-  if (reduced) continue;
+  let attached = false;
+  const attach = () => {
+    if (attached) return;
+    attached = true;
+    for (const source of video.querySelectorAll<HTMLSourceElement>('source[data-src]')) source.src = source.dataset.src!;
+    video.load();
+  };
   new IntersectionObserver(
     ([entry]) => {
-      if (entry.isIntersecting) void video.play().catch(() => {});
-      else video.pause();
+      if (entry.isIntersecting) {
+        attach();
+        if (!reduced) void video.play().catch(() => {});
+      } else if (attached) video.pause();
     },
     { threshold: 0.35 },
   ).observe(video);
@@ -105,9 +114,11 @@ if (tip) {
     tip.append(strong, span);
     const box = mark.getBoundingClientRect();
     tip.hidden = false;
+    // The tip is fixed to the viewport: centred over the mark, kept on screen, below it if there is no room above.
     const width = tip.offsetWidth;
-    const left = Math.min(Math.max(8, box.left + box.width / 2 - width / 2), innerWidth - width - 8);
-    tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(box.top + scrollY - tip.offsetHeight - 10)}px)`;
+    const left = Math.min(Math.max(8, box.left + box.width / 2 - width / 2), document.documentElement.clientWidth - width - 8);
+    const above = box.top - tip.offsetHeight - 10;
+    tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(above < 8 ? box.bottom + 10 : above)}px)`;
   };
   const hide = () => (tip.hidden = true);
   for (const mark of document.querySelectorAll('[data-tip]')) {
@@ -117,4 +128,5 @@ if (tip) {
     mark.addEventListener('blur', hide);
   }
   addEventListener('keydown', (event) => event.key === 'Escape' && hide());
+  addEventListener('scroll', hide, { passive: true });
 }

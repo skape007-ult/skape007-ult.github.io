@@ -41,7 +41,7 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
   const replayPane = el(
     'div',
     { class: 'ty-pane', hidden: true },
-    el('p', { class: 'ty-prompt', text: `A ${fmt((recorded[recorded.length - 1][0] - recorded[0][0]) / 1000, 1)}-second session recorded on the rig on ${session.recorded}. Here each key press carries the finger the camera pipeline assigned to it.` }),
+    el('p', { class: 'ty-prompt', text: `A ${fmt((recorded[recorded.length - 1][0] - recorded[0][0]) / 1000, 1)}-second session recorded on the rig on ${new Date(`${session.recorded}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}. Here each key press carries the finger the camera pipeline assigned to it.` }),
     el('div', { class: 'ty-actions' }, replayButton),
   );
 
@@ -87,7 +87,9 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     errorLine,
   );
 
-  const stat = (label: string, value: string, sub = '') => el('div', { class: value.includes(' / ') ? 'ty-stat ty-stat--multi' : 'ty-stat' }, el('span', { class: 'dm-label', text: label }), el('b', { text: value }), el('small', { text: sub }));
+  const stat = (label: string, value: string, sub = '') => el('div', { class: 'ty-stat' }, el('span', { class: 'dm-label', text: label }), el('b', { text: value }), el('small', { text: sub }));
+  const trio = (label: string, rows: [number, string][]) =>
+    el('div', { class: 'ty-stat' }, el('span', { class: 'dm-label', text: label }), el('ul', { class: 'ty-trio' }, ...rows.map(([value, name]) => el('li', {}, el('b', { text: fmt(value) }), name))));
 
   function render() {
     const replay = mode === 'replay';
@@ -103,7 +105,11 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
 
     stats.replaceChildren(
       stat('Words per minute', fmt(a.wpm.burst, 1), 'burst: 60,000 ÷ (median interval × 5)'),
-      stat('Raw / active / peak', `${fmt(a.wpm.raw)} / ${fmt(a.wpm.active)} / ${fmt(a.wpm.peak)}`, 'wall clock / pauses removed / fastest quarter'),
+      trio('Other measures, wpm', [
+        [a.wpm.raw, 'raw, by the clock'],
+        [a.wpm.active, 'with pauses removed'],
+        [a.wpm.peak, 'fastest quarter'],
+      ]),
       stat('Hand alternation', a.alternation === null ? '–' : pct(a.alternation, 0), 'letter pairs that switch hands'),
       stat('Median interval', ms(a.ikiMedianMs), `${fmt(a.presses)} key presses, held ${fmt(a.holdMedianMs)} ms`),
     );
@@ -213,7 +219,7 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     'Source',
     [
       { value: 'type', label: 'Try it yourself' },
-      { value: 'replay', label: 'Replay my recorded session' },
+      { value: 'replay', label: 'Replay my session' },
     ],
     mode,
     (value) => {

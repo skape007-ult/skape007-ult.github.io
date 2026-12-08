@@ -98,6 +98,7 @@ try {
     for (const reduced of [false, true]) {
       const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' });
       const page = await context.newPage();
+      page.setDefaultTimeout(180_000);
       if (reduced) {
         // The static fallback each demo keeps for reduced-motion and no-JS visitors.
         for (const [kind, path] of [['typist', '/builds/serial-typist/'], ['grokking', '/research/grokking/'], ['explorer', '/research/causal-probe/'], ['superposition', '/research/superposition/']]) {

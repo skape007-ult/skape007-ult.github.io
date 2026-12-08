@@ -310,9 +310,37 @@
   overflow-x: auto;
 }
 
-.dm-table td:first-child,
-.dm-table th:first-child {
+.dm-table td.num,
+.dm-table th.num {
   white-space: nowrap;
+}
+
+@media (min-width: 521px) {
+  .dm-table td:first-child,
+  .dm-table th:first-child {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .dm-table th,
+  .dm-table td {
+    padding-right: 6px;
+  }
+
+  .dm-table td.num,
+  .dm-table th.num {
+    padding-left: 6px;
+  }
+
+  .dm-table thead th.num {
+    white-space: normal;
+  }
+
+  .dm-seg label {
+    padding: 0 11px;
+    font-size: 13px;
+  }
 }
 
 .cs__body .dm a.btn--primary {
@@ -336,13 +364,14 @@
 
 /* Tooltip for server-rendered chart marks */
 .chart-tip {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   z-index: 30;
   display: grid;
   gap: 2px;
-  max-width: 280px;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -774,13 +803,13 @@
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-start;
-  gap: 3px;
-  min-height: 78px;
+  gap: 4px;
+  min-height: calc(4 * clamp(9px, 2.6vw, 16px) + 12px);
 }
 
 .rk__dot {
-  width: clamp(8px, 2.2vw, 12px);
-  height: clamp(8px, 2.2vw, 12px);
+  width: clamp(9px, 2.6vw, 16px);
+  height: clamp(9px, 2.6vw, 16px);
   border-radius: 50%;
   background: var(--viz-2);
 }
@@ -857,9 +886,32 @@
   color: var(--text);
 }
 
-.ty-stat--multi b {
-  font-size: var(--text-18);
-  line-height: 1.75;
+.cs__body .ty-trio {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs__body .ty-trio li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+
+.cs__body .ty-trio li::before {
+  content: none;
+}
+
+.ty-trio b {
+  min-width: 3.2ch;
+  font-size: var(--text-16);
 }
 
 .ty-stat small,
@@ -1059,13 +1111,14 @@
 }
 
 .ty-key--space {
-  flex: 0 0 46%;
+  flex: 0 0 42%;
   aspect-ratio: auto;
   height: 32px;
 }
 
 .ty-key--wide {
-  flex: 0 0 22%;
+  flex: 0 0 auto;
+  padding: 0 10px;
   aspect-ratio: auto;
   height: 32px;
 }
@@ -1130,4 +1183,28 @@
 
 .cs__body .db__legend {
   margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  /* End labels of the accuracy axis stay inside the track on a phone. */
+  .db__tick:first-child {
+    transform: translate(0, -50%);
+  }
+
+  .db__tick:last-child {
+    transform: translate(-100%, -50%);
+  }
+
+  .rk {
+    gap: 0;
+  }
+
+  .rk__n {
+    font-size: 9px;
+  }
+}
+
+/* Without JavaScript the lazy video has no source; the <noscript> copy is shown instead. */
+html:not(.js) video[data-lazy-video] {
+  display: none;
 }
