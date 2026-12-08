@@ -44,6 +44,8 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
   let raf = 0;
   let last = 0;
   let resumeOnReturn = !reduced;
+  // True while our own video.play() has not settled; a pause pressed in that window must win.
+  let starting = false;
 
   const typed = el('span', { class: 'ty-typed__chars' });
   const caret = el('span', { class: 'ty-caret', 'aria-hidden': 'true' });
@@ -93,7 +95,14 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     playing = true;
     if (video) {
       video.playbackRate = speed;
-      void video.play().catch(() => {});
+      starting = true;
+      void video
+        .play()
+        .catch(() => {})
+        .finally(() => {
+          starting = false;
+          if (!playing) video.pause();
+        });
     }
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -120,6 +129,7 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     // The video's own controls stay usable: follow whatever they do.
     video.addEventListener('play', () => {
       if (reduced || playing) return;
+      if (starting) return video.pause();
       playing = true;
       last = performance.now();
       raf = requestAnimationFrame(frame);

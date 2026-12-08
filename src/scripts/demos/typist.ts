@@ -1,15 +1,13 @@
 // Serial Typist, in the browser: type, and the same analysis as the repository's analyze.py runs on
 // your key timings. Nothing typed here is stored or sent anywhere.
-import session from '../../data/typist-session.json';
-import { analyse, canonicalFinger, type Analysis, type Assignment, type Category, type KeyEvent } from './typist-analysis';
+import { analyse, canonicalFinger, type Analysis, type Category, type KeyEvent } from './typist-analysis';
+import { typedSnapshots, type KeyEvent as TextEvent } from './typist-text';
 import { announce, el, fmt, pct, segmented } from './dom';
 import type { DemoContext, DemoHandle } from './loader';
 
 const ROWS = ['qwertyuiop', "asdfghjkl;'", 'zxcvbnm,./'];
 const PROMPT = 'the quick brown fox jumps over the lazy dog';
 const CATEGORY: Record<Category, string> = { sameFinger: 'Same finger', sameHand: 'Same hand, different finger', crossHand: 'Other hand' };
-const recorded = session.events as KeyEvent[];
-const recordedFingers = session.fingers as Assignment[];
 
 const keyName = (event: KeyboardEvent): string | null => {
   if (event.key.length === 1) return event.key === ' ' ? 'space' : event.key;
@@ -22,7 +20,10 @@ const ms = (value: number) => `${fmt(value)} ms`;
 
 function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
   let mode: 'type' | 'replay' = 'type';
-  let events: KeyEvent[] = [];
+  /** What the analysis is showing right now. */
+  /** Everything typed under "Try it yourself" since the last reset. */
+  let captured: KeyEvent[] = [];
+  let events: KeyEvent[] = captured;
   let timers: number[] = [];
   let playing = false;
 
@@ -37,13 +38,11 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     box,
     el('div', { class: 'ty-actions' }, reset, el('p', { class: 'ty-privacy', id: 'ty-privacy', text: 'Runs in your browser only. Nothing you type is stored or sent anywhere. Needs a physical keyboard.' })),
   );
-  const replayButton = el('button', { type: 'button', class: 'btn', text: 'Play back in real time' });
-  const replayPane = el(
-    'div',
-    { class: 'ty-pane', hidden: true },
-    el('p', { class: 'ty-prompt', text: `A ${fmt((recorded[recorded.length - 1][0] - recorded[0][0]) / 1000, 1)}-second session recorded on the rig on ${new Date(`${session.recorded}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}. Here each key press carries the finger the camera pipeline assigned to it.` }),
-    el('div', { class: 'ty-actions' }, replayButton),
-  );
+  const replayButton = el('button', { type: 'button', class: 'btn', text: 'Play again' });
+  const replayNote = el('p', { class: 'ty-prompt', id: 'ty-replay-note' });
+  const replayChars = el('span', { class: 'ty-typed__chars' });
+  const replayScreen = el('p', { class: 'ty-typed__text ty-typed__text--own', 'aria-describedby': 'ty-replay-note' }, replayChars, el('span', { class: 'ty-caret', 'aria-hidden': 'true' }));
+  const replayPane = el('div', { class: 'ty-pane', hidden: true }, replayNote, replayScreen, el('div', { class: 'ty-actions' }, replayButton));
 
   // ---- output
   const stats = el('div', { class: 'ty-stats', 'aria-live': 'off' });
@@ -92,15 +91,11 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     el('div', { class: 'ty-stat' }, el('span', { class: 'dm-label', text: label }), el('ul', { class: 'ty-trio' }, ...rows.map(([value, name]) => el('li', {}, el('b', { text: fmt(value) }), name))));
 
   function render() {
-    const replay = mode === 'replay';
-    const fingerOf = replay ? (index: number) => recordedFingers[index] ?? null : (_: number, key: string) => canonicalFinger(key);
-    const a: Analysis = analyse(events, fingerOf, { dropPauses: !replay });
+    const a: Analysis = analyse(events, (_: number, key: string) => canonicalFinger(key));
     const enough = a.presses >= 2;
     results.hidden = !enough;
-    empty.hidden = enough;
-    fingerNote.textContent = replay
-      ? 'Fingers in this view were identified by the camera pipeline (84.8% per keystroke, 97% hand-level on 66 hand-labelled presses).'
-      : 'Assumes standard fingering. The full rig identifies the actual finger with a camera (84.8% per keystroke, 97% hand-level).';
+    empty.hidden = enough || mode === 'replay';
+    fingerNote.textContent = 'Assumes standard fingering. The full rig identifies the actual finger with a camera (84.8% per keystroke, 97% hand-level).';
     if (!enough) return paint(new Map());
 
     stats.replaceChildren(
@@ -166,60 +161,81 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
     const key = keyName(event);
     if (!key) return;
     held.add(event.code);
-    events.push([performance.now(), 1, key]);
+    captured.push([performance.now(), 1, key]);
     flash(key);
     render();
   });
   box.addEventListener('keyup', (event) => {
     const key = keyName(event);
     if (!key || !held.delete(event.code)) return;
-    events.push([performance.now(), 0, key]);
+    captured.push([performance.now(), 0, key]);
     render();
   });
   reset.addEventListener('click', () => {
-    events = [];
+    captured = [];
+    events = captured;
     box.value = '';
     render();
     box.focus();
   });
 
-  // ---- replay of the recorded session
+  // ---- replay of what the visitor just typed, at the speed they typed it
+  let take: KeyEvent[] = [];
+  let snapshots: string[] = [];
+  const pressesIn = (list: KeyEvent[]) => list.reduce((n, e) => n + e[1], 0);
+  function show(upTo: number) {
+    events = take.slice(0, upTo);
+    const shown = pressesIn(events);
+    replayChars.textContent = shown ? snapshots[shown - 1] : '';
+    render();
+  }
   function stop() {
     timers.forEach(clearTimeout);
     timers = [];
     playing = false;
-    replayButton.textContent = 'Play back in real time';
+    replayButton.textContent = 'Play again';
   }
   function showAll() {
     stop();
-    events = recorded;
-    render();
+    show(take.length);
   }
-  replayButton.addEventListener('click', () => {
-    if (playing) return showAll();
+  function playBack() {
+    stop();
+    if (reduced || !take.length) return show(take.length);
     playing = true;
     replayButton.textContent = 'Skip to the end';
-    events = [];
-    render();
-    const start = recorded[0][0];
-    recorded.forEach((event, i) => {
+    show(0);
+    const start = take[0][0];
+    take.forEach((event, i) => {
       timers.push(
         window.setTimeout(() => {
-          events = recorded.slice(0, i + 1);
           if (event[1] === 1) flash(event[2]);
-          render();
-          if (i === recorded.length - 1) stop();
+          show(i + 1);
+          if (i === take.length - 1) stop();
         }, event[0] - start),
       );
     });
-  });
+  }
+  function openReplay() {
+    take = captured.slice();
+    snapshots = typedSnapshots(take as TextEvent[]).text;
+    const presses = pressesIn(take);
+    const has = presses >= 2;
+    replayScreen.hidden = !has;
+    replayButton.hidden = !has || reduced;
+    replayNote.textContent = has
+      ? `Your ${fmt(presses)} key presses over ${fmt((take[take.length - 1][0] - take[0][0]) / 1000, 1)} seconds${reduced ? ', as they stood when you stopped.' : ', played back at the speed you typed them. Backspace takes characters away again.'}`
+      : 'Nothing to replay yet. Type a few words under “Try it yourself”, then come back here.';
+    playBack();
+  }
+  replayButton.addEventListener('click', () => (playing ? showAll() : playBack()));
 
   const modes = segmented(
     'ty-mode',
     'Source',
     [
       { value: 'type', label: 'Try it yourself' },
-      { value: 'replay', label: 'Replay my session' },
+      { value: 'replay', label: 'Replay my typing' },
     ],
     mode,
     (value) => {
@@ -227,9 +243,8 @@ function mount(stage: HTMLElement, { reduced }: DemoContext): DemoHandle {
       mode = value as typeof mode;
       typePane.hidden = mode !== 'type';
       replayPane.hidden = mode !== 'replay';
-      replayButton.hidden = reduced;
-      events = mode === 'replay' ? recorded : [];
-      box.value = '';
+      if (mode === 'replay') return openReplay();
+      events = captured;
       render();
     },
   );

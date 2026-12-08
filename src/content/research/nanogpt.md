@@ -19,14 +19,12 @@ links:
 demos:
   - nanogpt
 todos:
-  - "nanoGPT page: add my own reasons for choosing a word-level tokenizer (the README states only the trade-off)"
-  - "nanoGPT page: add the v3 loss curve (only the v2 reference log is in the repository)"
   - "nanoGPT page: confirm the project dates (shown as 2026; the repository's commits are dated September 2026)"
 ---
 
 ## What it is
 
-A word-level adaptation of Andrej Karpathy's [nanoGPT](https://github.com/karpathy/nanoGPT), rebuilt from scratch and trained on the complete dialogue of *The Office (US)*. The aim is an in-character, multi-turn conversation: you speak as one character and the model replies as another.
+A word-level GPT adapted from Andrej Karpathy's [nanoGPT](https://github.com/karpathy/nanoGPT), starting from his "Let's build GPT" lecture, and trained on the complete dialogue of *The Office (US)*. The aim is an in-character, multi-turn conversation: you speak as one character and the model replies as another.
 
 It developed in three iterations.
 
@@ -46,9 +44,11 @@ The core recipe is nanoGPT's: a decoder-only transformer with causal self-attent
 
 ## Why word-level
 
-The README states the trade-off rather than a reason. A word-level vocabulary keeps the design simple and lets each speaker be one token. The cost is that rare words are lost: any word seen fewer than 5 times becomes `<UNK>` and is never generated. A subword (BPE) tokenizer would fix that, at the cost of the simple word-level design.
+I chose word-level because what I wanted to study was conversation, not spelling. A character-level model spends much of its capacity, and most of its context window, on learning to spell: 128 characters is barely one line of dialogue, while 128 words is several turns of a scene. GPT-2's BPE has the opposite problem for a dataset this small: its vocabulary has about 50,000 entries, most of which never appear in the scripts, so a large embedding table would be trained on under a million tokens.
 
-**TODO:** my own reasons for choosing word-level over characters or BPE.
+A word-level vocabulary built from the scripts themselves sits in between. It has about 5,400 entries, and each speaker is exactly one token, so "who is talking" is something the model can condition on directly. It also keeps the whole pipeline small enough to read and check by hand.
+
+The cost is that rare words are lost: any word seen fewer than 5 times becomes `<UNK>` and is never generated. A subword (BPE) tokenizer would fix that, at the cost of the simple word-level design.
 
 ## The tokenizer rebuild
 
