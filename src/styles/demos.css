@@ -1558,3 +1558,24 @@ html:not(.js) video[data-lazy-video] {
 .ng-all td:last-child {
   min-width: 22ch;
 }
+
+/* The loss chart is drawn 640 units wide; on a phone its labels are enlarged to stay readable,
+   and the end-of-line labels give way to the legend under the chart. */
+@media (max-width: 520px) {
+  .ng-loss text {
+    font-size: 21px;
+  }
+
+  .ng-loss .dm-direct {
+    display: none;
+  }
+
+  .ng-loss .dm-line {
+    stroke-width: 3.5;
+  }
+
+  .ng-loss .dm-dot {
+    r: 6.5px;
+    stroke-width: 3;
+  }
+}

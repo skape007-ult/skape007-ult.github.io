@@ -41,7 +41,65 @@ const SHOTS = [
       return frame;
     },
   ],
+  [
+    'typist-replay-text',
+    '/builds/serial-typist/',
+    async (page) => {
+      const frame = await live(page, 'replay');
+      const toggle = frame.locator('.dm-play');
+      if ((await toggle.textContent()) === 'Pause') await toggle.click();
+      await frame.getByRole('slider').fill('20000');
+      return frame;
+    },
+  ],
   ['grokking-baseline', '/research/grokking/', async (page) => live(page, 'grokking')],
+  [
+    'grokking-rings',
+    '/research/grokking/',
+    async (page) => {
+      const frame = await live(page, 'grokking');
+      await frame.locator('[data-embeddings="ready"]').waitFor();
+      await frame.getByRole('slider').focus();
+      await page.keyboard.press('End');
+      return frame.locator('.gk-embeddings');
+    },
+  ],
+  [
+    'nanogpt-tokens',
+    '/builds/nanogpt/',
+    async (page) => {
+      const frame = await live(page, 'nanogpt-tokens');
+      await frame.locator('[data-vocab="ready"]').waitFor();
+      return frame;
+    },
+  ],
+  ['nanogpt-loss', '/builds/nanogpt/', async (page) => page.locator('#ng-loss-title').locator('xpath=ancestor::section')],
+  [
+    'nanogpt-samples',
+    '/builds/nanogpt/',
+    async (page) => {
+      const frame = await live(page, 'nanogpt-samples');
+      await frame.locator('[data-samples="ready"]').waitFor();
+      await frame.locator('label[for="ng-prompt-1"]').click();
+      await frame.locator('label[for="ng-temp-1.1"]').click();
+      await frame.locator('label[for="ng-seed-3"]').click();
+      await page.waitForTimeout(7000);
+      return frame;
+    },
+  ],
+  [
+    'nanogpt-live',
+    '/builds/nanogpt/',
+    async (page) => {
+      const frame = await live(page, 'nanogpt-live');
+      await frame.locator('#ng-load').click();
+      await frame.locator('[data-model="ready"]').waitFor();
+      await frame.locator('.ng-form button[type="submit"]').click();
+      await frame.locator('#ng-status', { hasText: 'tokens in' }).waitFor();
+      return frame;
+    },
+  ],
+  ['nanogpt-page-top', '/builds/nanogpt/', async () => null],
   [
     'grokking-no-decay',
     '/research/grokking/',
@@ -77,11 +135,20 @@ const SHOTS = [
   ],
   ['superposition-default', '/research/superposition/', async (page) => live(page, 'superposition')],
   [
+    'superposition-theory',
+    '/research/superposition/',
+    async (page) => {
+      const frame = await live(page, 'superposition');
+      await frame.locator('label[for="sp-view-theory"]').click();
+      return frame;
+    },
+  ],
+  [
     'superposition-diff',
     '/research/superposition/',
     async (page) => {
       const frame = await live(page, 'superposition');
-      await frame.getByRole('checkbox').check();
+      await frame.locator('label[for="sp-view-diff"]').click();
       await frame.getByRole('slider').focus();
       await page.keyboard.press('End');
       await frame.locator('.sp-grids').focus();
@@ -100,8 +167,8 @@ try {
       const page = await context.newPage();
       page.setDefaultTimeout(180_000);
       if (reduced) {
-        // The static fallback each demo keeps for reduced-motion and no-JS visitors.
-        for (const [kind, path] of [['typist', '/builds/serial-typist/'], ['grokking', '/research/grokking/'], ['explorer', '/research/causal-probe/'], ['superposition', '/research/superposition/']]) {
+        // What reduced-motion visitors get: the static fallback, or the demo's own still presentation.
+        for (const [kind, path] of [['typist', '/builds/serial-typist/'], ['grokking', '/research/grokking/'], ['explorer', '/research/causal-probe/'], ['superposition', '/research/superposition/'], ['replay', '/builds/serial-typist/'], ['nanogpt-samples', '/builds/nanogpt/']]) {
           await page.goto(server.url + path, { waitUntil: 'load' });
           const frame = page.locator(`[data-demo-kind="${kind}"]`);
           await frame.scrollIntoViewIfNeeded();
