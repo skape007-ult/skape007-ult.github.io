@@ -148,3 +148,4 @@ todos:
   - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
   - "Builds: add repository links if public (Chess960 engine, J.A.R.V.I.S., Manim maths visualiser, nanoGPT experiments)"
   - "Builds: add the number of students who used the Manim maths visualiser as a learning aid"
+  - "Tests: the axe scan of a live demo is skipped in Firefox under normal motion, because the page crashes inside axe in Playwright's Firefox build (tests/demos.spec.ts). It passes there under reduced motion, and in Chromium and WebKit. Retry after the next Playwright update"

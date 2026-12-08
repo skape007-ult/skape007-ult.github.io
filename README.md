@@ -184,17 +184,17 @@ How a demo loads:
 
 Data: every number in a demo comes from a result file in that project's repository. [`src/data/SOURCES.md`](src/data/SOURCES.md) lists the source file, commit and check for each dataset, and the two commands that regenerate `src/data/*.json`.
 
-Video: the Serial Typist page plays `public/typist-demo.mp4` (muted, looping, loaded only when visible) with `public/typist-demo-poster.jpg` as its poster. If the file is missing the page shows "Video to be added." instead.
+Video: the Serial Typist page plays `public/typist-demo.mp4` (muted, looping) with `public/typist-demo-poster.jpg` as its poster. The video element has no source until it nears the screen, so nothing is fetched early; visitors without JavaScript get a plain video with controls. If the file is missing the page shows "Video to be added." instead.
 
 JavaScript per page, gzipped (`npm run sizes` prints this table and fails if a budget is exceeded):
 
 | Page | On load | Demo, loaded on scroll |
 | --- | --- | --- |
 | Home | 4.6 kB (plus the 14.2 kB hero shader, lazy) | none |
-| `/builds/serial-typist/` | 5.6 kB | 7.6 kB |
-| `/research/grokking/` | 5.6 kB | 6.3 kB |
-| `/research/causal-probe/` | 5.6 kB | 3.5 kB |
-| `/research/superposition/` | 5.6 kB | 4.3 kB |
+| `/builds/serial-typist/` | 5.7 kB | 7.7 kB |
+| `/research/grokking/` | 5.7 kB | 6.3 kB |
+| `/research/causal-probe/` | 5.7 kB | 3.5 kB |
+| `/research/superposition/` | 5.7 kB | 4.5 kB |
 | Every other page | 4.6 kB | none |
 
 Budgets: 35 kB on load for the home page, 10 kB on load for any other page, 12 kB of demo code per page, 70 kB in total on any page.
