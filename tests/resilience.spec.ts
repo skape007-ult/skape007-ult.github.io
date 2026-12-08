@@ -17,7 +17,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.footer a[href="https://github.com/skape007-ult"]')).toBeVisible();
 
     const values = await page.locator('[data-readout-value]').allTextContents();
-    expect(values).toEqual(['0.895', '4,216–9,868', '0.86', '86.9%']);
+    expect(values).toEqual(['0.895', '8 / 8', '0.765', '4,216–9,868', '0.86', '86.9%']);
     await expect(page.locator('.row__value').first()).toHaveText('84.8%');
     await expect(page.locator('[data-readout][data-armed]')).toHaveCount(0);
 

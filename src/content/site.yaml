@@ -141,4 +141,4 @@ beyond:
 todos:
   - "Optional: add public/me.jpg (headshot); the SP monogram is used until then"
   - "causal-probe explorer: the Corr2Cause dataset card on Hugging Face states no licence; add the licence once the authors publish one"
-  - "Tests: in Playwright's Firefox build the page crashes inside axe when a demo is live (tests/demos.spec.ts). The scan is skipped there under normal motion and sometimes needs a retry under reduced motion; it passes in Chromium and WebKit. Retry after the next Playwright update"
+  - "Tests: in Playwright's Firefox build the page crashes inside axe when a demo is live (tests/demos.spec.ts). The scan with live demos is skipped there, under normal and reduced motion; it passes in Chromium and WebKit, and the static pages scan cleanly in Firefox. Retry after the next Playwright update"

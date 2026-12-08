@@ -350,6 +350,7 @@
 
 .cs__body .dm .dm__source {
   margin-top: 16px;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--text-12);
 }
