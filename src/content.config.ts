@@ -44,6 +44,7 @@ const site = defineCollection({
       cv: z.string(),
       grokking_visualiser: z.url(),
     }),
+    visuals_default: z.enum(['on', 'off']).default('on'),
     now_updated: z.coerce.date(),
     now: z.array(z.object({ label: z.string(), text: z.string(), status: status.optional() })),
     education: z.array(timelineItem),

@@ -87,6 +87,22 @@ test.describe('keyboard navigation', () => {
     await expect(page.locator('#shortcuts')).not.toHaveAttribute('open', '');
   });
 
+  test('terminal easter egg opens on ~ and answers commands', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('body').press('~');
+    const input = page.getByRole('textbox', { name: 'Terminal command' });
+    await expect(input).toBeFocused();
+    await input.fill('ls research');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.term__log')).toContainText('causal-interventions');
+    await expect(page.locator('.term__log')).toContainText('Planned');
+    await input.fill('cat about');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.term__log')).toContainText('First-year CS student at the University of Toronto');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.term')).not.toHaveAttribute('open', '');
+  });
+
   test('shortcuts are ignored while typing', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Open command palette' }).click();

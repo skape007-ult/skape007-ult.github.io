@@ -523,14 +523,14 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -72px -220px -72px -160px;
+  inset: -120px -280px -120px -260px;
   background: var(--bg);
   -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 150px, #000 calc(100% - 210px), transparent),
-    linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+    linear-gradient(to right, transparent, #000 250px, #000 calc(100% - 270px), transparent),
+    linear-gradient(to bottom, transparent, #000 112px, #000 calc(100% - 112px), transparent);
   mask-image:
-    linear-gradient(to right, transparent, #000 150px, #000 calc(100% - 210px), transparent),
-    linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+    linear-gradient(to right, transparent, #000 250px, #000 calc(100% - 270px), transparent),
+    linear-gradient(to bottom, transparent, #000 112px, #000 calc(100% - 112px), transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -661,6 +661,10 @@
     column-gap: 3.5rem;
   }
 
+  .section__idx {
+    display: none;
+  }
+
   .home__index {
     display: block;
     position: sticky;
@@ -730,7 +734,7 @@
 .section__title {
   font-size: var(--text-28);
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .section__note {
@@ -794,10 +798,10 @@
 }
 
 .tile--large .tile__title {
-  max-width: 22ch;
-  font-size: var(--text-28);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  max-width: 24ch;
+  font-size: clamp(1.25rem, 1.16rem + 0.4vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .tile__title a {
@@ -1227,6 +1231,14 @@
   gap: 8px 12px;
 }
 
+.tl__title .link {
+  text-decoration-color: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+.tl__title .link:hover {
+  text-decoration-color: var(--accent);
+}
+
 .tl__role {
   color: var(--muted);
   font-size: 0.9375rem;
@@ -1308,6 +1320,13 @@
   font-size: var(--text-18);
   line-height: 1.6;
   view-transition-name: rs-bio;
+}
+
+.bio__text p[data-bio='short'] {
+  max-width: 34ch;
+  font-size: var(--text-28);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .bio__text p[data-bio='long'] {
@@ -1757,6 +1776,54 @@
   }
 }
 
+/* F12: terminal easter egg (the markup is created on demand by scripts/terminal.ts). */
+.term {
+  width: min(680px, calc(100vw - 24px));
+  font-family: var(--font-pixel);
+  font-size: var(--text-14);
+  line-height: 1.6;
+}
+
+.term__bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+}
+
+.term__log {
+  height: min(320px, 50svh);
+  padding: 12px 16px 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.term__cmd {
+  color: var(--muted);
+}
+
+.term__line {
+  display: flex;
+  gap: 10px;
+  padding: 8px 16px 14px;
+  color: var(--accent);
+}
+
+.term__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  caret-color: var(--accent);
+}
+
 /* ------------------------------------------------------------ case study */
 
 .progress {
@@ -1818,6 +1885,10 @@
   font-family: var(--font-mono);
   font-size: var(--text-12);
   color: var(--muted);
+}
+
+.cs__note {
+  margin-top: 10px;
 }
 
 .cs__title {
@@ -2082,7 +2153,7 @@
 .demo__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 35%, transparent), color-mix(in oklab, var(--bg) 78%, transparent));
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 20%, transparent), color-mix(in oklab, var(--bg) 62%, transparent));
 }
 
 .demo__grid {

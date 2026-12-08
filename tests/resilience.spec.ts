@@ -79,6 +79,9 @@ test.describe('hero shader', () => {
   test('lazy canvas goes live, then stops when scrolled away', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'WebGL2 availability in headless WebKit and Firefox varies by machine');
     await page.addInitScript(() => {
+      // Pretend to be a capable device whatever machine runs the test.
+      Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+      Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
       const w = window as unknown as { __raf: number };
       w.__raf = 0;
       const original = window.requestAnimationFrame.bind(window);
@@ -89,6 +92,8 @@ test.describe('hero shader', () => {
     });
     await page.goto('/');
     await expect(page.locator('.hero__poster')).toBeVisible();
+    const webgl2 = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
+    test.skip(!webgl2, 'this machine has no WebGL2, so the poster is the expected result');
     await expect(page.locator('[data-field]')).toHaveAttribute('data-live', 'true', { timeout: 15_000 });
     const size = await page.locator('[data-field]').evaluate((canvas: HTMLCanvasElement) => ({
       ratio: canvas.width / canvas.clientWidth,
@@ -107,4 +112,22 @@ test.describe('hero shader', () => {
     const resumed = await page.evaluate(() => (window as unknown as { __raf: number }).__raf);
     expect(resumed).toBeGreaterThan(after);
   });
+
+  for (const [name, patch] of [
+    ['four CPU cores', "Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 })"],
+    ['4 GB of memory', "Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 })"],
+    ['Save-Data', "Object.defineProperty(navigator, 'connection', { get: () => ({ saveData: true }) })"],
+    ['no WebGL2', 'delete window.WebGL2RenderingContext'],
+  ] as const) {
+    test(`poster only with ${name}`, async ({ page }) => {
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(request.url()));
+      await page.addInitScript(patch);
+      await page.goto('/');
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(2500);
+      await expect(page.locator('[data-field]')).not.toHaveAttribute('data-live', 'true');
+      expect(requests.filter((url) => url.includes('activation-field'))).toEqual([]);
+    });
+  }
 });

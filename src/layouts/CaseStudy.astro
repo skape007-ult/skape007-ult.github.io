@@ -38,15 +38,15 @@ const title = planned ? `Planned: ${data.title}` : data.title;
       <StatusChip status={data.status} vt={`rs-chip-${id}`} />
       {!planned && <span>{data.dates}</span>}
       <span>{data.name}</span>
-      {
-        data.notes.map((note) => (
-          <>
-            <StatusChip status={note.status} />
-            <span>{note.text}</span>
-          </>
-        ))
-      }
     </div>
+    {
+      data.notes.map((note) => (
+        <p class="cs__meta cs__note">
+          <StatusChip status={note.status} />
+          <span>{note.text}</span>
+        </p>
+      ))
+    }
 
     <h1 class:list={['cs__title', data.title.length > 40 && 'cs__title--long']} style={`view-transition-name:rs-title-${id}`}>{data.title}</h1>
     <p class="cs__summary">{data.summary}</p>

@@ -31,6 +31,7 @@ test.describe('accessibility', () => {
     expect(summarise(results.violations)).toEqual([]);
 
     await page.keyboard.press('Escape');
+    await expect(page.locator('#palette')).not.toHaveAttribute('open', '');
     await page.keyboard.press('?');
     await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
     await page.waitForTimeout(400);

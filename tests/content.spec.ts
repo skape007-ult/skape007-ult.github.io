@@ -60,7 +60,8 @@ test.describe('content', () => {
     await expect(page.locator('[data-readout]')).toHaveCount(0);
 
     await page.goto('/research/causal-probe/');
-    await expect(page.locator('.cs__meta')).toContainText('Abstract submitted');
+    await expect(page.locator('.cs__note')).toContainText('Abstract submitted');
+    await expect(page.locator('.cs__note')).toContainText('ASSU Undergraduate Research Conference (University of Toronto)');
     await expect(page.locator('.followup .chip')).toHaveText('In progress');
   });
 

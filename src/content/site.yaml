@@ -20,6 +20,9 @@ links:
   cv: /Sahil_Paliwal_CV.pdf
   grokking_visualiser: https://skape007-ult.github.io/grokking-visualiser/
 
+# Hero shader default for first-time visitors: "on" or "off". Visitors can still toggle it in the footer.
+visuals_default: "on"
+
 now_updated: 2026-12-07
 now:
   - label: Fall 2026 courses

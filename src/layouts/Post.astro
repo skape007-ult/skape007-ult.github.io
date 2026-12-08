@@ -10,10 +10,12 @@ interface Props {
 
 const { post } = Astro.props;
 const site = await getSite();
+// KaTeX styles load only on posts that use maths (flagged, or containing $...$).
+const math = post.data.math || /\$[^$\n]+\$/.test(post.body ?? '');
 ---
 
 <Base title={`${post.data.title} · ${site.name}`} description={post.data.description} ogType="article">
-  {post.data.math && <link slot="head" rel="stylesheet" href={katexCss} />}
+  {math && <link slot="head" rel="stylesheet" href={katexCss} />}
   <div class="progress" aria-hidden="true"></div>
   <article class="container page">
     <a class="back" href="/writing/"><span aria-hidden="true">←</span> Writing</a>

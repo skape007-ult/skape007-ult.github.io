@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ShortcutHelp from '../components/ShortcutHelp.astro';
 import Toast from '../components/Toast.astro';
+import TerminalEgg from '../components/TerminalEgg.astro';
 import { getSite } from '../lib/site';
 
 interface Props {
@@ -26,7 +27,7 @@ const ogImage = new URL(`/og/${og}.png`, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" class="no-js" data-visuals-default="on">
+<html lang="en" class="no-js" data-visuals-default={site.visuals_default}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,6 +76,7 @@ const ogImage = new URL(`/og/${og}.png`, Astro.site);
     <CommandPalette />
     <ShortcutHelp />
     <Toast />
+    <TerminalEgg />
     <script>
       import '../scripts/main.ts';
     </script>
