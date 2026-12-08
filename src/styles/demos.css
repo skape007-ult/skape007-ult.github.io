@@ -363,7 +363,8 @@
 }
 
 /* Tooltip for server-rendered chart marks */
-.chart-tip {
+.chart-tip,
+.cs__body > .chart-tip {
   position: fixed;
   top: 0;
   left: 0;
@@ -372,6 +373,7 @@
   gap: 2px;
   width: max-content;
   max-width: min(280px, calc(100vw - 16px));
+  margin: 0;
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -895,13 +897,14 @@
 }
 
 .cs__body .ty-trio li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 4.2ch minmax(0, 1fr);
   align-items: baseline;
   gap: 0 8px;
   margin: 0;
   padding: 0;
   font-size: var(--text-12);
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -910,7 +913,6 @@
 }
 
 .ty-trio b {
-  min-width: 3.2ch;
   font-size: var(--text-16);
 }
 
