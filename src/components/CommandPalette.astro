@@ -1,9 +1,10 @@
 ---
 import Keycap from './Keycap.astro';
-import { getProjects, getSite, getStories } from '../lib/site';
+import { getBuildStudies, getProjects, getSite, getStories, studyPath } from '../lib/site';
 
 const site = await getSite();
 const projects = await getProjects();
+const builds = await getBuildStudies();
 const stories = await getStories();
 const report = site.writing.reports[0];
 const talk = site.talks[0];
@@ -40,6 +41,7 @@ const commands: Command[] = [
       keywords: p.data.name,
     }),
   ),
+  ...builds.map((b): Command => ({ label: b.data.cardTitle ?? b.data.title, group: 'Build', href: studyPath(b), keywords: `${b.data.name} demo interactive` })),
   { label: 'Copy email', group: 'Action', action: 'copy-email', keywords: 'contact mail address' },
   { label: 'Download CV', group: 'Action', href: site.links.cv, download: true, keywords: 'resume pdf' },
   ...(report ? [{ label: 'Read the IPQ report (PDF)', group: 'Writing', href: report.url, keywords: 'cambridge energy carbon llm architectures' }] : []),

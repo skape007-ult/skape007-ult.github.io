@@ -19,6 +19,8 @@ figure:
   url: https://github.com/skape007-ult/toy-models-superposition/blob/main/figures/phase2_phase_diagram.png
 links:
   repo: https://github.com/skape007-ult/toy-models-superposition
+demos:
+  - superposition
 todos:
   - "Superposition case study: add a Question section"
   - "Superposition case study: add a Limitations & negative results section"

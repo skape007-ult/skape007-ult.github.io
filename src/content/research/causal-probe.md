@@ -40,6 +40,8 @@ followUp:
   link:
     label: "exp/finetune branch"
     url: https://github.com/skape007-ult/causal-probe/tree/exp/finetune
+demos:
+  - probe
 ---
 
 ## Question

@@ -1,0 +1,33 @@
+---
+// Frame for one lazy interactive demo. The default slot is the static fallback: it is what
+// no-JS and reduced-motion visitors see, and what everyone sees until the demo has loaded.
+import '../../styles/demos.css';
+
+interface Props {
+  kind: 'grokking' | 'superposition' | 'explorer' | 'typist';
+  title: string;
+  id: string;
+  /** Label of the button offered to reduced-motion visitors. */
+  loadLabel?: string;
+}
+
+const { kind, title, id, loadLabel = 'Load interactive version' } = Astro.props;
+---
+
+<section class="dm" data-demo-kind={kind} data-demo-state="static" aria-labelledby={`${id}-title`}>
+  <header class="dm__head">
+    <h3 class="dm__title" id={`${id}-title`}>{title}</h3>
+    <slot name="intro" />
+  </header>
+  <div class="dm__stage" data-demo-stage hidden></div>
+  <template data-demo-module><slot name="module" /></template>
+  <div class="dm__fallback" data-demo-fallback>
+    <slot />
+    <button type="button" class="btn dm__load" data-demo-load hidden>{loadLabel}</button>
+  </div>
+  <slot name="after" />
+</section>
+
+<script>
+  import '../../scripts/demos/loader.ts';
+</script>

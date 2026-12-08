@@ -2,7 +2,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { readFile } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import { getProjects, getSite, getStories } from '../../lib/site';
+import { getBuildStudies, getProjects, getSite, getStories } from '../../lib/site';
 
 const BG = '#0A0B0D';
 const LINE = '#232731';
@@ -20,7 +20,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
   const site = await getSite();
   const projects = await getProjects();
   const stories = await getStories();
+  const builds = await getBuildStudies();
   return [
+    ...builds.map((b) => ({ params: { slug: b.id }, props: { title: b.data.title, label: `Builds · ${b.data.dates}` } })),
     { params: { slug: 'fiction' }, props: { title: 'Fiction', label: 'Writing · Fiction' } },
     ...stories.map((s) => ({ params: { slug: `fiction-${s.id}` }, props: { title: s.data.title, label: 'Fiction · Short story' } })),
     { params: { slug: 'home' }, props: { title: 'Mechanistic interpretability and AI safety', label: site.eyebrow } },

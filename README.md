@@ -163,6 +163,42 @@ figure:
 
 `cardReadouts` (same shape as `readouts`) sets what the home card shows when it should differ from the full list on the case study.
 
+## Interactive demos
+
+Four case studies carry a demo: [`/builds/serial-typist/`](src/content/research/serial-typist.md), `/research/grokking/`, `/research/causal-probe/` and `/research/superposition/`. A case study opts in through its frontmatter:
+
+```yaml
+demos: [grokking]        # any of: typist, grokking, probe, superposition
+section: builds          # optional: serve the page at /builds/<file-name>/ instead of /research/
+```
+
+A Builds entry in `src/content/site.yaml` links to its case study with `study: <file-name>`.
+
+How a demo loads:
+
+- Each demo is a component in [`src/components/demos/`](src/components/demos/) wrapped in `DemoFrame.astro`, with its code in [`src/scripts/demos/`](src/scripts/demos/). The page first shows a static fallback (a figure or the first item, plus tables with every number). This is all that visitors without JavaScript see.
+- The demo's script sits in an inert `<template>` and is fetched only when the frame scrolls to within 200 px of the screen (`loader.ts`). It stops its timers and playback when it scrolls away again.
+- Visitors who prefer reduced motion keep the static fallback and get a "Load …" button; nothing plays on its own for them.
+- Charts with fixed data (the two causal-probe charts) are rendered at build time and need no script.
+- The home page loads none of this: its JavaScript is the same with or without the demos.
+
+Data: every number in a demo comes from a result file in that project's repository. [`src/data/SOURCES.md`](src/data/SOURCES.md) lists the source file, commit and check for each dataset, and the two commands that regenerate `src/data/*.json`.
+
+Video: the Serial Typist page plays `public/typist-demo.mp4` (muted, looping) with `public/typist-demo-poster.jpg` as its poster. The video element has no source until it nears the screen, so nothing is fetched early; visitors without JavaScript get a plain video with controls. If the file is missing the page shows "Video to be added." instead.
+
+JavaScript per page, gzipped (`npm run sizes` prints this table and fails if a budget is exceeded):
+
+| Page | On load | Demo, loaded on scroll |
+| --- | --- | --- |
+| Home | 4.6 kB (plus the 14.2 kB hero shader, lazy) | none |
+| `/builds/serial-typist/` | 5.7 kB | 7.7 kB |
+| `/research/grokking/` | 5.7 kB | 6.3 kB |
+| `/research/causal-probe/` | 5.7 kB | 3.5 kB |
+| `/research/superposition/` | 5.7 kB | 4.5 kB |
+| Every other page | 4.6 kB | none |
+
+Budgets: 35 kB on load for the home page, 10 kB on load for any other page, 12 kB of demo code per page, 70 kB in total on any page.
+
 ## Replace the CV
 
 Put the PDF at `public/Sahil_Paliwal_CV.pdf` (exact name). Every CV link on the site points to `/Sahil_Paliwal_CV.pdf`. If the file is missing the build prints a warning and adds an entry to `TODO.md`; the links stay in place.
@@ -201,20 +237,21 @@ src/
   content/fiction/           short stories (at most two are shown)
   content/news.yaml          dated one-liners for the News section
   assets/figures/            one existing plot per research project
+  data/                      datasets for the demos, with SOURCES.md
   content.config.ts          content schemas
-  components/, layouts/      Astro components
+  components/, layouts/      Astro components (components/demos/ holds the interactive demos)
   pages/                     routes, including build-time Open Graph images (og/[slug].png.ts)
   scripts/                   vanilla TypeScript: palette, keys, readouts, spotlight, shader, terminal
   styles/tokens.css          design tokens (colour, type, motion)
   styles/global.css          all component styles
 public/                      favicons, hero poster, grain tile, robots.txt, CV
-scripts/                     asset, poster and TODO generators
+scripts/                     asset, poster and TODO generators; demo-data/ extracts the demo datasets
 tests/                       Playwright specs, Lighthouse, size report, screenshots
 ```
 
 ## How deploy works
 
-Pushing to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): it builds the site with the official Astro action and publishes `dist/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). The workflow can also be started by hand from the Actions tab. Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml), which type-checks, builds and runs the Chromium tests.
+Pushing to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): it builds the site with the official Astro action and publishes `dist/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). The workflow can also be started by hand from the Actions tab. Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml), which type-checks, builds, checks the size budgets, runs the tests in Chromium, WebKit and Firefox, and runs Lighthouse.
 
 The "Last updated" date in the footer is the date of the latest commit.
 

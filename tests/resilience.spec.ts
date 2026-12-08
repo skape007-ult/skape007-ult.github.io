@@ -42,8 +42,8 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     }
     await page.goto('/research/grokking/');
-    await expect(page.locator('.demo a')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Load interactive demo' })).toBeHidden();
+    await expect(page.getByRole('link', { name: /Open full interactive visualiser/ })).toBeVisible();
+    await expect(page.locator('[data-demo-load]')).toBeHidden();
   });
 });
 

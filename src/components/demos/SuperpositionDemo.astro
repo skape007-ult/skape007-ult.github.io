@@ -1,0 +1,64 @@
+---
+import { Picture } from 'astro:assets';
+import DemoFrame from './DemoFrame.astro';
+import figure from '../../assets/figures/superposition-phase-diagram.png';
+import data from '../../data/superposition-phase.json';
+
+const { phase2: p2, phase1: p1 } = data;
+const cells = p2.grid * p2.grid;
+---
+
+<DemoFrame kind="superposition" id="demo-superposition" title="Explore the phase diagram" loadLabel="Load the interactive phase diagram">
+  <Fragment slot="module">
+    <script>
+      import '../../scripts/demos/superposition.ts';
+    </script>
+  </Fragment>
+
+  <p slot="intro">
+    Each cell is one setting of relative importance and feature density for n = {p2.n} features in m = {p2.m} dimension, trained with {p2.seeds} seeds.
+    Hover a cell, or focus the diagram and use the arrow keys, to compare the trained models with the theory. They agree on {p2.agreeingCells} of {cells}{' '}
+    cells ({p2.agreement.toFixed(2)}).
+  </p>
+
+  <div class="dm__plate">
+    <Picture
+      src={figure}
+      alt="Static phase diagram in five panels: the empirical majority of three seeds, each seed, and the theory. Three regions appear in each: feature not represented, dedicated dimension, and superposition."
+      formats={['avif', 'webp']}
+      widths={[720, 1100, 1600]}
+      sizes="(min-width: 900px) 760px, 100vw"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <Fragment slot="after">
+    <div class="dm-scroll">
+      <table class="dm-table">
+        <caption>Sparsity sweep: features with norm above {p1.representedThreshold}, of {p1.n}, for each of three seeds</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sparsity S</th>
+            <th scope="col" class="num">Seed 0</th>
+            <th scope="col" class="num">Seed 1</th>
+            <th scope="col" class="num">Seed 2</th>
+            <th scope="col" class="num">In superposition (mean)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            p1.summary.map((row) => (
+              <tr>
+                <td>{row.sparsity}</td>
+                {row.represented.map((count) => <td class="num">{count}</td>)}
+                <td class="num">{row.inSuperpositionMean.toFixed(2)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="dm__source">Data: results/phase2.json and results/phase1.json in the toy-models-superposition repository.</p>
+  </Fragment>
+</DemoFrame>

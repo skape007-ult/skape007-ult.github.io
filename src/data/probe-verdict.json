@@ -1,0 +1,317 @@
+{
+ "source": {
+  "repository": "skape007-ult/causal-probe",
+  "commit": "38faa99c349e02d0c701ca7bc886642650810c42",
+  "file": "report/tables/audited_verdict.md"
+ },
+ "rows": [
+  {
+   "model": "Qwen2.5-0.5B",
+   "dataset": "Corr2Cause pool",
+   "footnote": false,
+   "probe": [
+    0.807,
+    0.784,
+    0.828
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.919,
+    0.902,
+    0.935
+   ],
+   "gap": [
+    -0.113,
+    -0.136,
+    -0.091
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-0.5B",
+   "dataset": "CLadder",
+   "footnote": false,
+   "probe": [
+    0.561,
+    0.534,
+    0.586
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.8,
+    0.767,
+    0.839
+   ],
+   "gap": [
+    -0.24,
+    -0.285,
+    -0.203
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-0.5B",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.633,
+    0.609,
+    0.658
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.183,
+    -0.214,
+    -0.149
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-1.5B",
+   "dataset": "Corr2Cause pool",
+   "footnote": false,
+   "probe": [
+    0.87,
+    0.85,
+    0.89
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.919,
+    0.902,
+    0.935
+   ],
+   "gap": [
+    -0.049,
+    -0.068,
+    -0.032
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-1.5B",
+   "dataset": "CLadder",
+   "footnote": false,
+   "probe": [
+    0.605,
+    0.58,
+    0.631
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.8,
+    0.767,
+    0.839
+   ],
+   "gap": [
+    -0.196,
+    -0.234,
+    -0.162
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-1.5B",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.752,
+    0.729,
+    0.776
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.063,
+    -0.094,
+    -0.034
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Gemma-2-2B",
+   "dataset": "Corr2Cause pool",
+   "footnote": false,
+   "probe": [
+    0.863,
+    0.841,
+    0.886
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.919,
+    0.902,
+    0.935
+   ],
+   "gap": [
+    -0.056,
+    -0.078,
+    -0.033
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Gemma-2-2B",
+   "dataset": "CLadder",
+   "footnote": false,
+   "probe": [
+    0.626,
+    0.59,
+    0.664
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.8,
+    0.767,
+    0.839
+   ],
+   "gap": [
+    -0.174,
+    -0.22,
+    -0.133
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Gemma-2-2B",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.763,
+    0.739,
+    0.787
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.053,
+    -0.081,
+    -0.023
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-3B",
+   "dataset": "Corr2Cause pool",
+   "footnote": false,
+   "probe": [
+    0.862,
+    0.843,
+    0.88
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.919,
+    0.902,
+    0.935
+   ],
+   "gap": [
+    -0.057,
+    -0.077,
+    -0.038
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-3B",
+   "dataset": "CLadder",
+   "footnote": true,
+   "probe": [
+    0.628,
+    0.6,
+    0.654
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.763,
+    0.733,
+    0.8
+   ],
+   "gap": [
+    -0.135,
+    -0.176,
+    -0.096
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-3B",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.765,
+    0.743,
+    0.788
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.05,
+    -0.079,
+    -0.02
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Qwen2.5-7B (4-bit)",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.784,
+    0.76,
+    0.806
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.032,
+    -0.06,
+    -0.002
+   ],
+   "auditedCriterionMet": "no"
+  },
+  {
+   "model": "Gemma-2-9B",
+   "dataset": "Corr2Cause debiased pool",
+   "footnote": false,
+   "probe": [
+    0.771,
+    0.748,
+    0.792
+   ],
+   "baselineName": "structural",
+   "baseline": [
+    0.816,
+    0.792,
+    0.837
+   ],
+   "gap": [
+    -0.045,
+    -0.073,
+    -0.016
+   ],
+   "auditedCriterionMet": "no"
+  }
+ ]
+}
