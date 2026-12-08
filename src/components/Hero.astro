@@ -7,12 +7,20 @@ const site = await getSite();
 const split = site.tagline.indexOf(': ');
 const lead = split > -1 ? site.tagline.slice(0, split + 1) : site.tagline;
 const rest = split > -1 ? site.tagline.slice(split + 1) : '';
+const eyebrow = site.eyebrow.split(' · ');
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
   <ActivationField />
   <div class="container hero__content">
-    <p class="eyebrow">{site.eyebrow}</p>
+    <div class="hero__text">
+    <p class="eyebrow hero__eyebrow">
+      {eyebrow.map((part, i) => (
+        <>
+          <span>{part}{i < eyebrow.length - 1 ? ' ·' : ''}</span>{' '}
+        </>
+      ))}
+    </p>
     <h1 class="hero__title" id="hero-title">{site.name}</h1>
     <p class="hero__tagline"><strong>{lead}</strong>{rest}</p>
     <div class="hero__actions">
@@ -21,5 +29,6 @@ const rest = split > -1 ? site.tagline.slice(split + 1) : '';
       <CopyEmail email={site.links.email} />
     </div>
     <p class="hero__status"><span class="hero__dot" aria-hidden="true"></span>{site.status_line}</p>
+    </div>
   </div>
 </section>

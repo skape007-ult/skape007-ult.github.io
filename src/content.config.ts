@@ -101,7 +101,14 @@ const research = defineCollection({
       })
       .optional(),
     /** Click-to-load interactive demo (never loads on its own). */
-    demo: z.object({ url: z.url(), title: z.string() }).optional(),
+    demo: z
+      .object({
+        url: z.url(),
+        title: z.string(),
+        /** Optional screenshot in public/, shown until the visitor loads the demo. */
+        poster: z.string().optional(),
+      })
+      .optional(),
     todos: z.array(z.string()).default([]),
   }),
 });

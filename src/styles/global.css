@@ -246,8 +246,12 @@
 }
 
 .chip--done {
-  color: var(--accent);
-  border-color: color-mix(in oklab, var(--accent) 42%, transparent);
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+}
+
+.chip--done::before {
+  background: var(--accent);
 }
 
 .chip--in-progress {
@@ -494,25 +498,45 @@
   }
 }
 
-/* Keeps text contrast above 7:1 whatever the field is doing behind it. */
+/* Fades the field into the page at the top and bottom edges. */
 .hero__mask {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--bg) 70%, transparent) 0, transparent 18%, transparent 72%, var(--bg) 100%),
-    radial-gradient(ellipse 130% 62% at 50% 56%, var(--bg) 0, var(--bg) 52%, color-mix(in oklab, var(--bg) 55%, transparent) 78%, transparent 100%);
-}
-
-@media (min-width: 900px) {
-  .hero__mask {
-    background:
-      linear-gradient(to bottom, color-mix(in oklab, var(--bg) 60%, transparent) 0, transparent 16%, transparent 74%, var(--bg) 100%),
-      radial-gradient(ellipse 62% 86% at 24% 54%, var(--bg) 0, color-mix(in oklab, var(--bg) 94%, transparent) 48%, color-mix(in oklab, var(--bg) 50%, transparent) 76%, transparent 100%);
-  }
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 55%, transparent) 0, transparent 14%, transparent 70%, var(--bg) 100%);
 }
 
 .hero__content {
   position: relative;
+}
+
+.hero__text {
+  position: relative;
+  max-width: 42rem;
+}
+
+/*
+ * A solid scrim anchored to the text block (not to the viewport), so the text
+ * always sits on plain --bg and keeps its full contrast whatever the field does.
+ * It fades out beyond the text; no shadows involved.
+ */
+.hero__text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -72px -220px -72px -160px;
+  background: var(--bg);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 150px, #000 calc(100% - 210px), transparent),
+    linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image:
+    linear-gradient(to right, transparent, #000 150px, #000 calc(100% - 210px), transparent),
+    linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hero__eyebrow span {
+  white-space: nowrap;
 }
 
 .hero__title {
@@ -541,6 +565,23 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 32px;
+}
+
+/* Phones: primary action full width, the other two share a row in thumb reach. */
+@media (max-width: 479px) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__actions > :first-child,
+  .hero__actions > noscript {
+    grid-column: 1 / -1;
+  }
+
+  .hero__actions > noscript .btn {
+    width: 100%;
+  }
 }
 
 .hero__status {
@@ -830,22 +871,37 @@
   }
 
   .tile--large .tile__readouts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
+    border-top: 1px solid var(--line);
   }
 
-  .tile--large .tile__readouts > * {
-    padding-inline: 20px;
-    border-left: 1px solid var(--line);
+  .tile--large .readout {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    grid-template-areas: 'value label' 'value bar';
+    align-items: center;
+    gap: 8px 24px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
   }
 
-  .tile--large .tile__readouts > :first-child {
-    padding-left: 0;
-    border-left: 0;
+  .tile--large .readout:last-child {
+    padding-bottom: 4px;
+    border-bottom: 0;
   }
 
-  .tile--large .tile__readouts > :last-child {
-    padding-right: 0;
+  .tile--large .readout__value {
+    grid-area: value;
+  }
+
+  .tile--large .readout__label {
+    grid-area: label;
+    align-self: end;
+  }
+
+  .tile--large .readout__bar {
+    grid-area: bar;
+    align-self: start;
   }
 }
 
@@ -1133,12 +1189,14 @@
 }
 
 .tl--research::before {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--text);
+  background: var(--text);
 }
 
 .tl--planned::before {
   border-style: dashed;
+  border-color: var(--muted);
+  background: var(--bg);
 }
 
 .tl__when {
@@ -2019,7 +2077,12 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  opacity: 0.45;
+}
+
+.demo__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 35%, transparent), color-mix(in oklab, var(--bg) 78%, transparent));
 }
 
 .demo__grid {
@@ -2039,7 +2102,11 @@
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 24px;
+  margin: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   text-align: center;
 }
 

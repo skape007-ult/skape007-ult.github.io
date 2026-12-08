@@ -97,8 +97,9 @@ function closeOnBackdrop(dialog: HTMLDialogElement): void {
 /* --------------------------------------------------------------------- init */
 
 function initSectionTracking(): void {
-  const sections = document.querySelectorAll<HTMLElement>('[data-section]');
+  const sections = document.querySelectorAll<HTMLElement>('[data-section], [data-hero]');
   if (!sections.length || !('IntersectionObserver' in window)) return;
+  // The hero has no id, so reaching it clears the active item.
   const setCurrent = (id: string) => {
     document.querySelectorAll<HTMLElement>('[data-index-link], [data-nav-section]').forEach((link) => {
       const match = (link.dataset.indexLink ?? link.dataset.navSection) === id;

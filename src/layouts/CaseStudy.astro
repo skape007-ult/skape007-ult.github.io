@@ -100,7 +100,14 @@ const title = planned ? `Planned: ${data.title}` : data.title;
           <>
             <h2 id="demo">Demo</h2>
             <div class="demo" data-demo data-src={data.demo.url} data-title={data.demo.title}>
-              <div class="demo__grid" aria-hidden="true" />
+              {data.demo.poster ? (
+                <>
+                  <img class="demo__poster" src={data.demo.poster} alt={`Screenshot of the ${data.demo.title.toLowerCase()}`} width="1280" height="800" loading="lazy" decoding="async" />
+                  <div class="demo__shade" aria-hidden="true" />
+                </>
+              ) : (
+                <div class="demo__grid" aria-hidden="true" />
+              )}
               <div class="demo__cta">
                 <button type="button" class="btn btn--primary" data-demo-load data-js-only>
                   Load interactive demo

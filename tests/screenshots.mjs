@@ -20,7 +20,7 @@ const pages = [
 ];
 
 const matrix = [
-  { name: 'chromium', type: chromium, sizes: [[360, 800], [390, 844], [1440, 900], [2560, 1080]] },
+  { name: 'chromium', type: chromium, sizes: [[360, 800], [390, 844], [768, 1024], [1440, 900], [2560, 1080]] },
   { name: 'webkit', type: webkit, sizes: [[390, 844], [1440, 900]] },
   { name: 'firefox', type: firefox, sizes: [[390, 844], [1440, 900]] },
 ];

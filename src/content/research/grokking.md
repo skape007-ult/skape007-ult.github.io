@@ -18,6 +18,7 @@ links:
 demo:
   url: https://skape007-ult.github.io/grokking-visualiser/
   title: "Grokking visualiser"
+  poster: /demos/grokking-visualiser.avif
 todos:
   - "Grokking case study: add a Question section"
   - "Grokking case study: add a Limitations & negative results section"
