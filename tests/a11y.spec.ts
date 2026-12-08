@@ -5,10 +5,13 @@ import { PAGES } from './pages';
 const summarise = (violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) =>
   violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
 
-// Contrast is only meaningful once fades have finished.
+// Contrast is only meaningful once fades have finished: wait for every finite animation, for two seconds at most.
 const settle = async (page: Page) => {
   await page.waitForTimeout(400);
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+  await page.evaluate(() => {
+    const finite = document.getAnimations().filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+    return Promise.race([Promise.all(finite.map((animation) => animation.finished.catch(() => {}))), new Promise((resolve) => setTimeout(resolve, 2000))]).then(() => {});
+  });
 };
 
 test.describe('accessibility', () => {
