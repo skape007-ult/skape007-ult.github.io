@@ -192,7 +192,7 @@ JavaScript per page, gzipped (`npm run sizes` prints this table and fails if a b
 | Page | On load | Demo, loaded on scroll |
 | --- | --- | --- |
 | Home | 4.6 kB (plus the 14.2 kB hero shader, lazy) | none |
-| `/builds/serial-typist/` | 5.7 kB | 10.2 kB |
+| `/builds/serial-typist/` | 5.7 kB | 10.4 kB |
 | `/builds/nanogpt/` | 5.7 kB | 4.5 kB (plus a 3.0 kB worker when the model is loaded) |
 | `/research/grokking/` | 5.7 kB | 7.5 kB |
 | `/research/causal-probe/` | 5.7 kB | 3.5 kB |

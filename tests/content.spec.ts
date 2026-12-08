@@ -81,7 +81,7 @@ test.describe('content', () => {
     await expect(page.locator('main')).toContainText('First post coming in January 2027.');
     await expect(page.locator('.postlist')).toHaveCount(0);
     const report = page.getByRole('link', {
-      name: 'To what extent do different LLM architectures (Dense, Mixture-of-Experts, Quantized) impact energy consumption and carbon emissions?',
+      name: 'To what extent do different large language model architectures affect energy consumption and environmental externalities connected to them?',
     });
     await expect(report).toHaveAttribute('href', '/IPQ_report.pdf');
     const pdf = await request.get('/IPQ_report.pdf');
@@ -90,7 +90,7 @@ test.describe('content', () => {
     const cv = await request.get('/Sahil_Paliwal_CV.pdf');
     expect(cv.status()).toBe(200);
     expect(cv.headers()['content-type']).toContain('application/pdf');
-    await expect(page.locator('main')).toContainText('Cambridge International Project Qualification · 2026 · 5,000 words');
+    await expect(page.locator('main')).toContainText('Cambridge International Project Qualification · 2026 · about 5,000 words');
     await expect(page.locator('main').getByRole('link', { name: 'Fiction', exact: true })).toHaveAttribute('href', '/writing/fiction/');
     for (const path of ['/', '/writing/']) {
       const text = (await (await request.get(path)).text()).toLowerCase();

@@ -282,31 +282,59 @@ test.describe('serial typist', () => {
     expect(errors).toEqual([]);
   });
 
-  test('replaying the recorded session reproduces the stored report', async ({ page }) => {
+  test('replay plays back what the visitor typed, with the text appearing', async ({ page }) => {
     const demo = await open(page, 'typist');
+    const replayMode = demo.locator('label[for="ty-mode-replay"]');
+    const screen = demo.locator('.ty-typed__text--own');
+
+    // Nothing typed yet: nothing to replay, and no recorded session stands in for it.
+    await replayMode.click();
+    await expect(demo.locator('#ty-replay-note')).toContainText('Nothing to replay yet');
+    await expect(screen).toBeHidden();
+    await expect(demo.locator('.ty-results')).toBeHidden();
+
+    await demo.locator('label[for="ty-mode-type"]').click();
+    const box = demo.getByRole('textbox', { name: 'Typing area' });
+    await box.focus();
+    await page.keyboard.type('helo', { delay: 120 });
+    await page.keyboard.press('Backspace', { delay: 60 });
+    await page.keyboard.type('lo wor', { delay: 120 });
+    await expect(box).toHaveValue('hello wor');
+
     await demo.locator('#ty-mode-type').focus();
     await page.keyboard.press('ArrowRight');
     await expect(demo.locator('#ty-mode-replay')).toBeChecked();
-    await expect(demo.locator('.ty-fingering')).toContainText('identified by the camera pipeline');
-    const { wpm } = report.timing;
-    const stats = demo.locator('.ty-stat');
-    await expect(stats.nth(0).locator('b')).toHaveText(wpm.burst.toFixed(1));
-    await expect(stats.nth(1).locator('b')).toHaveText([wpm.raw, wpm.active, wpm.peak].map((value) => String(Math.round(value))));
-    await expect(stats.nth(3).locator('small')).toContainText(`${report.timing.total_presses} key presses`);
-    const counts = report.bigrams.category_counts;
-    const rows = demo.locator('table').nth(1).locator('tbody tr');
-    await expect(rows.nth(0).locator('td').last()).toHaveText(String(counts.same_finger));
-    await expect(rows.nth(1).locator('td').last()).toHaveText(String(counts.same_hand_diff_finger));
-    await expect(rows.nth(2).locator('td').last()).toHaveText(String(counts.cross_hand));
+    await expect(demo.locator('#ty-replay-note')).toContainText('Your 11 key presses');
+    const chars = screen.locator('.ty-typed__chars');
+    // Playback starts on its own and passes through a partial text before it finishes.
+    await expect(demo.getByRole('button', { name: 'Skip to the end' })).toBeVisible();
+    await expect.poll(async () => (await chars.textContent())!.length).toBeLessThan(9);
+    await expect(chars).toHaveText('hello wor');
+    await expect(screen.locator('.ty-caret')).toBeVisible();
+    const again = demo.getByRole('button', { name: 'Play again' });
+    await expect(again).toBeVisible();
+    await expect(demo.locator('.ty-stat').nth(3).locator('small')).toContainText('11 key presses');
 
-    // Real-time playback can be started and skipped from the keyboard, and stops off-screen.
-    const playback = demo.getByRole('button', { name: 'Play back in real time' });
-    await playback.focus();
+    // It can be replayed and skipped from the keyboard, and stops off-screen.
+    await again.focus();
     await page.keyboard.press('Enter');
     await expect(demo.getByRole('button', { name: 'Skip to the end' })).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(chars).toHaveText('hello wor');
+    await again.click();
     await page.evaluate(() => scrollTo(0, 0));
-    await expect(demo.locator('.ty-actions button').last()).toHaveText('Play back in real time');
-    await expect(stats.nth(0).locator('b')).toHaveText(wpm.burst.toFixed(1));
+    await expect(chars).toHaveText('hello wor');
+    await expect(demo.locator('.ty-actions button').last()).toHaveText('Play again');
+
+    // Going back keeps the text, and more typing extends the next replay.
+    await demo.scrollIntoViewIfNeeded();
+    await demo.locator('label[for="ty-mode-type"]').click();
+    await expect(box).toHaveValue('hello wor');
+    await box.focus();
+    await page.keyboard.type('ld', { delay: 60 });
+    await replayMode.click();
+    await expect(demo.locator('#ty-replay-note')).toContainText('Your 13 key presses');
+    await expect(chars).toHaveText('hello world');
   });
 
   test('video is lazy, muted, looping and inline, with a poster', async ({ page }) => {
@@ -483,7 +511,10 @@ test.describe('serial typist replay text', () => {
 
     // Stop playback first so the position only changes when asked.
     const toggle = replay.locator('.dm-play');
-    if ((await toggle.textContent()) === 'Pause') await toggle.click();
+    // Playback starts on its own once the demo is on screen; wait for that before pausing it.
+    await expect(toggle).toHaveText('Pause');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
     await expect(toggle).toHaveText('Play');
     await slider.focus();
     await page.keyboard.press('Home');
@@ -691,7 +722,8 @@ test.describe('nanoGPT page', () => {
     const section = page.locator('#ng-loss-title').locator('xpath=ancestor::section');
     await section.locator('summary').click();
     await expect(section.locator('tbody tr')).toHaveCount(10);
-    await expect(section).toContainText('TODO: the v3 loss curve.');
+    await expect(section).toContainText('The v3 training log was not kept');
+    await expect(section).not.toContainText('TODO');
     const dot = section.locator('circle[data-tip]').nth(6);
     await dot.scrollIntoViewIfNeeded();
     await dot.hover();

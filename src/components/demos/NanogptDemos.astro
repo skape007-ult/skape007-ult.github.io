@@ -106,7 +106,7 @@ const end = evals.at(-1)!;
     <p>
       Training and validation loss for the v2 reference run, from the log kept in the repository. Validation loss is lowest at step {
         number(best.step)
-      } ({best.val.toFixed(2)}) and then rises while training loss keeps falling: the model starts to overfit.
+      } ({best.val.toFixed(2)}) and then rises while training loss keeps falling: the model starts to overfit. The v3 training log was not kept, so only v2 is charted.
     </p>
   </header>
   <svg class="dm-chart ng-loss" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ng-loss-desc">
@@ -179,10 +179,6 @@ const end = evals.at(-1)!;
       </table>
     </div>
   </details>
-  <p class="dm-note">
-    <strong>TODO:</strong> the v3 loss curve. The v3 training log was not kept; the README records only that validation loss bottomed out at step 1,500
-    (4.22) while training loss fell from 3.34 to 2.52 by step 3,000.
-  </p>
   <p class="dm__source">Data: {training.v2.from}.</p>
 </section>
 

@@ -23,7 +23,7 @@ in that repository's README or results file, so a stale or edited source cannot 
 
 | File here | Used by | Source repository and commit | Source files | Checked against |
 | --- | --- | --- | --- | --- |
-| `typist-session.json` | Serial Typist: replay mode | `skape007-ult/serial_typist` @ `177fd04` | `sessions/20260424_121126/keystrokes.csv` (key down / up times), `events_v2.csv` (finger assigned to each press), `frame_timestamps.csv` (capture time of each video frame, used to keep the typed text in step with the video) | 157 key presses, as in `analysis.json`; frame times increase and span every key event |
+| `typist-session.json` | Serial Typist: the typed-text replay beside the video | `skape007-ult/serial_typist` @ `177fd04` | `sessions/20260424_121126/keystrokes.csv` (key down / up times), `events_v2.csv` (finger assigned to each press), `frame_timestamps.csv` (capture time of each video frame, used to keep the typed text in step with the video) | 157 key presses, as in `analysis.json`; frame times increase and span every key event |
 | `typist-report.json` | Serial Typist: "What that session showed", page text | `skape007-ult/serial_typist` @ `177fd04` | `sessions/20260424_121126/analysis.json`, `labels.csv`, `events_v2.csv`, `events_v2_wrist.csv` | README: 84.8% finger and 97.0% hand accuracy on 66 labelled presses (56 and 64 of 66); wrist-relative variant 80.3% (53 of 66) |
 | `grokking-curves.json` | Grokking scrubber and its table | `skape007-ult/grokking-visualiser` @ `8c4d6b4` | `site/data/runs/baseline.json`, `site/data/runs/no_decay.json` (seed 0 plus `seed_runs` 1 and 2 in each) | README: first step at 95% test accuracy is 9,868 / 5,785 / 4,216 for seeds 0 / 1 / 2; never reached without weight decay |
 | `public/demos/grokking-embeddings.json` | Grokking: the two embedding panels | `skape007-ult/grokking-visualiser` @ `8c4d6b4` | `embedding_frames` of seed 0 in `site/data/runs/baseline.json` (50 snapshots) and `no_decay.json` (40 snapshots) | 97 points per snapshot; last snapshot is at the last training step |
@@ -53,15 +53,17 @@ per second, but the camera did not capture at an even rate, so each video time i
 The in-browser analysis (`src/scripts/demos/typist-analysis.ts`) is a port of the repository's `analyze.py`.
 `tests/typist-analysis.spec.ts` runs the port on the recorded session and compares it with `analysis.json`
 number for number. That file was written before `analyze.py` gained its filter for long pauses between key pairs,
-so the replay runs with the filter off to match it; text typed by a visitor is analysed with the filter on, as
+so that test runs with the filter off to match it; text typed by a visitor is analysed with the filter on, as
 the current code does.
+
+"Replay my typing" in the "Try it" demo plays back the visitor's own key presses from that visit, at the times
+the browser recorded them. It uses no stored data, and nothing typed leaves the page.
 
 "Try it" mode has no camera, so it assigns each key to the finger standard touch typing uses for it
 (`CANONICAL_FINGERINGS` in `analyze.py`). The page says so next to the results.
 
-The 58% figure for the v2.1 attempt in the page text comes from the repository's README only. The
-`events_v2_1.csv` now in the session folder does not reproduce it, so that number is quoted, not recomputed, and
-no demo uses it.
+The repository's README gives an accuracy figure for the v2.1 attempt. The `events_v2_1.csv` now in the session
+folder does not reproduce it, so the page does not show it.
 
 **Grokking.** Curves are the visualiser's own logged points (200 to 220 per run, log-spaced), all of them, unchanged.
 The final test accuracies in the table (100.00%, and 3.02% / 4.05% / 4.33% without weight decay) are the last

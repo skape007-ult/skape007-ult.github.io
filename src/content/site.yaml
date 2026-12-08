@@ -94,9 +94,9 @@ builds:
 
 writing:
   reports:
-    - title: "To what extent do different LLM architectures (Dense, Mixture-of-Experts, Quantized) impact energy consumption and carbon emissions?"
+    - title: "To what extent do different large language model architectures affect energy consumption and environmental externalities connected to them?"
       kind: "Independent research report"
-      meta: "Cambridge International Project Qualification · 2026 · 5,000 words"
+      meta: "Cambridge International Project Qualification · 2026 · about 5,000 words"
       text: "Normalised energy, carbon and water figures across papers using inconsistent measurement conventions."
       url: /IPQ_report.pdf
       file: public/IPQ_report.pdf
