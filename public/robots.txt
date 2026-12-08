@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skape007-ult.github.io/sitemap-index.xml
