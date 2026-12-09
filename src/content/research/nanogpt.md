@@ -18,8 +18,6 @@ links:
   repo: https://github.com/skape007-ult/nanogpt-experiments
 demos:
   - nanogpt
-todos:
-  - "nanoGPT page: confirm the project dates (shown as 2026; the repository's commits are dated September 2026)"
 ---
 
 ## What it is
