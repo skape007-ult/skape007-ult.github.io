@@ -45,7 +45,7 @@ const commands: Command[] = [
   { label: 'Copy email', group: 'Action', action: 'copy-email', keywords: 'contact mail address' },
   { label: 'Download CV', group: 'Action', href: site.links.cv, download: true, keywords: 'resume pdf' },
   ...(report ? [{ label: 'Read the IPQ report (PDF)', group: 'Writing', href: report.url, keywords: 'cambridge energy carbon llm architectures' }] : []),
-  ...(talk?.url ? [{ label: `Watch talk: ${talk.title}`, group: 'Link', href: talk.url, external: true, keywords: 'youtube video' }] : []),
+  ...(talk?.url ? [{ label: `Watch TED-Ed talk: ${talk.title}`, group: 'Link', href: talk.url, external: true, keywords: 'youtube video ted ted-ed' }] : []),
   { label: 'Open GitHub', group: 'Link', href: site.links.github, external: true, keywords: 'code repositories' },
   { label: 'Open LinkedIn', group: 'Link', href: site.links.linkedin, external: true },
   { label: 'Open grokking visualiser', group: 'Link', href: site.links.grokking_visualiser, external: true, keywords: 'demo interactive' },
