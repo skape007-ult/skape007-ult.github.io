@@ -136,7 +136,7 @@ test.describe('content', () => {
     const talk = page.locator('#talks').getByRole('link', { name: /Watch on YouTube/ });
     await expect(talk).toHaveAttribute('href', 'https://www.youtube.com/watch?v=-AxMY0E9rDk');
     await expect(page.locator('#talks')).toContainText('Why should we fear Artificial Intelligence?');
-    await expect(page.locator('#talks')).toContainText('600+');
+    await expect(page.locator('#talks')).toContainText('TED-Ed talk to an audience of 600+');
 
     const honours = page.locator('#honours li');
     await expect(honours).toHaveCount(8);
