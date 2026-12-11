@@ -42,11 +42,7 @@ The core recipe is nanoGPT's: a decoder-only transformer with causal self-attent
 
 ## Why word-level
 
-I chose word-level because what I wanted to study was conversation, not spelling. A character-level model spends much of its capacity, and most of its context window, on learning to spell: 128 characters is barely one line of dialogue, while 128 words is several turns of a scene. GPT-2's BPE has the opposite problem for a dataset this small: its vocabulary has about 50,000 entries, most of which never appear in the scripts, so a large embedding table would be trained on under a million tokens.
-
-A word-level vocabulary built from the scripts themselves sits in between. It has about 5,400 entries, and each speaker is exactly one token, so "who is talking" is something the model can condition on directly. It also keeps the whole pipeline small enough to read and check by hand.
-
-The cost is that rare words are lost: any word seen fewer than 5 times becomes `<UNK>` and is never generated. A subword (BPE) tokenizer would fix that, at the cost of the simple word-level design.
+A word-level vocabulary keeps the design simple and lets each speaker be one token. The cost is that rare words are lost: any word seen fewer than 5 times becomes `<UNK>` and is never generated. A subword (BPE) tokenizer would fix that, at the cost of the simple word-level design.
 
 ## The tokenizer rebuild
 
