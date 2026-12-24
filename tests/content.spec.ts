@@ -31,7 +31,7 @@ test.describe('content', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sahil Paliwal');
     await expect(page.locator('.hero__tagline')).toHaveText(
-      'First-year Computer Science student at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts.',
+      'Computer Science undergraduate at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts.',
     );
     await expect(page.locator('.hero__status')).toHaveText('Now: pre-registered LoRA fine-tuning follow-up (in progress)');
     await expect(page.getByRole('link', { name: /View research/ })).toBeVisible();

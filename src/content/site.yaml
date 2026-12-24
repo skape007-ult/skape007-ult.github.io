@@ -5,15 +5,15 @@ name: Sahil Paliwal
 monogram: SP
 location: Toronto, ON
 eyebrow: "Toronto, ON · University of Toronto · Computer Science"
-tagline: "First-year Computer Science student at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts."
+tagline: "Computer Science undergraduate at the University of Toronto working on mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts."
 status_line: "Now: pre-registered LoRA fine-tuning follow-up (in progress)"
 # One line under the tagline.
 seeking: "Looking for summer 2027 research positions in interpretability and evaluation."
-description: "Sahil Paliwal is a first-year Computer Science student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
+description: "Sahil Paliwal is a Computer Science undergraduate at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
 
 bio:
-  short: "First-year CS student at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
-  long: "I'm a first-year Computer Science student at the University of Toronto, from Mumbai and based in Toronto. I do independent research in mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts. My current project, causal-probe, asks whether small open models that answer Corr2Cause and CLadder questions wrongly still encode the correct answer, with every claim tested against text-only baselines; a pre-registered LoRA fine-tuning follow-up is in progress. I have also studied grokking on modular addition, reproduced Toy Models of Superposition, and trained a 3.25M-parameter transformer from scratch to write formal natural-deduction proofs judged only by an independent verifier. Earlier I was an AI Software Engineering Intern at Techon Dater Systems in Mumbai and a Fellow and Team Lead at The Knowledge Society."
+  short: "CS undergraduate at the University of Toronto doing independent research in mechanistic interpretability and AI safety."
+  long: "I'm a Computer Science undergraduate at the University of Toronto, from Mumbai and based in Toronto. I do independent research in mechanistic interpretability and AI safety: how language models reason internally, and how to tell real reasoning from shortcuts. My current project, causal-probe, asks whether small open models that answer Corr2Cause and CLadder questions wrongly still encode the correct answer, with every claim tested against text-only baselines; a pre-registered LoRA fine-tuning follow-up is in progress. I have also studied grokking on modular addition, reproduced Toy Models of Superposition, and trained a 3.25M-parameter transformer from scratch to write formal natural-deduction proofs judged only by an independent verifier. Earlier I was an AI Software Engineering Intern at Techon Dater Systems in Mumbai and a Fellow and Team Lead at The Knowledge Society."
 
 links:
   email: sahil.paliwal@mail.utoronto.ca

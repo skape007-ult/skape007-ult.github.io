@@ -98,7 +98,7 @@ test.describe('keyboard navigation', () => {
     await expect(page.locator('.term__log')).toContainText('Planned');
     await input.fill('cat about');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.term__log')).toContainText('First-year CS student at the University of Toronto');
+    await expect(page.locator('.term__log')).toContainText('CS undergraduate at the University of Toronto');
     await page.keyboard.press('Escape');
     await expect(page.locator('.term')).not.toHaveAttribute('open', '');
   });
